@@ -122,7 +122,7 @@ Orb-Werte groß/klein: XP, Resilience, Crit, Move Speed +5/+1; Damage, Attack Sp
 - **Matter [V]:** kauft Hauptwerte: Stufe n kostet `100 * 1.15^n`, gibt +2 % auf ATK, HP, DEF oder LCK [S].
 
 ### 5.3 Balancing-Ziel [S], per Simulation nachzuweisen
-Erster Run endet um Tier 3–5 (vereinzelt 2). Tier-8-Boss nach etwa 5–8 Runs, Tier 20 nach etwa 20–30 Runs. Ein Run dauert 3–10 Minuten (ursprünglich 5–20; nach der Simulation bewusst gekürzt, damit ein Run auf dem Handy in eine Pause passt).
+Erster Run endet um Tier 3–5 (Median 3; mit dem einfachen Bot endet etwa jeder vierte erste Run in Tier 2). Tier-8-Boss nach etwa 5–8 Runs, Tier 20 nach etwa 20–30 Runs. Ein Run dauert 3–10 Minuten (ursprünglich 5–20; nach der Simulation bewusst gekürzt, damit ein Run auf dem Handy in eine Pause passt).
 
 **Schonphase in Tier 1:** In den ersten 30 s eines Runs liegt mindestens 1 s zwischen zwei Kontakttreffern. Start mit 8 Gegnern, das Limit wächst um 0,5 pro Sekunde, Fast ab 5 s, Tank ab 12 s. Wer stillsteht, überlebt im Median mindestens 20 s, nie unter 12 s.
 

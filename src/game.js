@@ -56,7 +56,8 @@ export function createGame({ meta, bus, rng, deps = progression }) {
   const D = GAME.player.dash;
   const tierEv = { tier: 1, formChanged: false }, choiceEv = { source: 'tier' };
   let dashQueued = false, pendingChests = 0, knownMaxHp = 0;
-  const worn = { hp: 0, max: 0, now: -1 };                    // health before the first change of gear, see gearChanged
+  // Bonuses behind the current stats, and the state the changes in the menu are counted from (see changedInMenu).
+  const known = { bonus: {}, matrix: null }, from = { hp: 0, max: 0, bonus: {}, matrix: null, now: -1 }, probe = { level: 1, runBonuses: null, stats: {} };
 
   ctx.onKill = (i, isBoss) => {
     deps.xp.addKill(run, meta, run.enemies.type[i], isBoss, bus);
@@ -69,11 +70,43 @@ export function createGame({ meta, bus, rng, deps = progression }) {
     else if (e.kind === 'chest') pendingChests++;
   });
 
+  const inRun = () => run.phase !== 'idle' && run.phase !== 'over' && run.phase !== 'victory';
+
+  function computeStats() {
+    deps.computeStats(run, meta); run.statsDirty = false;
+    remember();
+  }
+  function remember() { Object.assign(known.bonus, meta.bonus); known.matrix = meta.matrix; }
+
+  /**
+   * Gear or a purchase changed in the menu during a run. Gear keeps the share of health, a purchase fills the health it adds.
+   * Everything is counted with the gear worn at the beginning, so the order does not matter and taking gear off and on never
+   * heals: not by rounding, and not by buying while the maximum is small.
+   */
+  function changedInMenu(purchase) {
+    if (!inRun()) return;
+    const p = run.player;
+    if (p.hp !== from.now) {                                   // first change since the health moved
+      from.hp = p.hp; from.max = knownMaxHp; from.matrix = known.matrix;
+      Object.assign(from.bonus, known.bonus);
+    }
+    if (purchase) {
+      for (const k in meta.bonus) from.bonus[k] += meta.bonus[k] - known.bonus[k];
+      probe.level = run.level; probe.runBonuses = run.runBonuses;
+      const max = deps.computeStats(probe, from).maxHp;
+      from.hp += max - from.max; from.max = max;
+    }
+    computeStats();
+    const max = knownMaxHp = run.stats.maxHp;
+    p.hp = from.now = max === from.max ? from.hp : Math.min(max, from.hp / from.max * max);
+  }
+
   /** Recomputes dirty stats. Any growth of max health (level, card, gear) also fills the health bar by the same amount. */
   function refreshStats() {
-    if (run.statsDirty) { deps.computeStats(run, meta); run.statsDirty = false; }
+    if (run.statsDirty) computeStats();
     const max = run.stats.maxHp;                              // progression may have recomputed on its own after a kill
     if (max > knownMaxHp && run.player.hp > 0) run.player.hp += max - knownMaxHp;
+    if (max !== knownMaxHp) remember();
     knownMaxHp = max;
     if (run.player.hp > max) run.player.hp = max;
   }
@@ -158,8 +191,8 @@ export function createGame({ meta, bus, rng, deps = progression }) {
       Object.assign(run.charges, meta.startCharges());
       run.dashReady = !!meta.hasDash();
       deps.initRun(run, meta, attackId);                      // fills stats, level, pickups, cards
-      run.statsDirty = false;
-      p.hp = knownMaxHp = run.stats.maxHp; worn.now = -1;
+      computeStats();
+      p.hp = knownMaxHp = run.stats.maxHp; from.now = -1;
       director.startTier(1, false);
       run.phase = 'playing';
       bus.emit('runStart', null);
@@ -224,18 +257,12 @@ export function createGame({ meta, bus, rng, deps = progression }) {
       return true;
     },
     requestDash() { dashQueued = true; },
+    /** Call after every purchase during a run: the health it adds is filled. */
+    upgradeBought() { changedInMenu(true); },
     /** Call after every change of gear in the menu during a run: the share of health stays the same, in both directions. */
-    gearChanged() {
-      if (run.phase === 'idle' || run.phase === 'over' || run.phase === 'victory') return;
-      const p = run.player;
-      if (p.hp !== worn.now) { worn.hp = p.hp; worn.max = knownMaxHp; }        // first change since the health moved
-      deps.computeStats(run, meta); run.statsDirty = false;
-      const max = knownMaxHp = run.stats.maxHp;
-      // always from the first value, so that nothing adds up over many changes, and the old gear gives exactly the old health
-      p.hp = worn.now = max === worn.max ? worn.hp : Math.min(max, worn.hp / worn.max * max);
-    },
+    gearChanged() { changedInMenu(false); },
     abandon() {
-      if (run.phase === 'idle' || run.phase === 'over' || run.phase === 'victory') return;
+      if (!inRun()) return;
       run.paused = false;
       finish('over');
     },

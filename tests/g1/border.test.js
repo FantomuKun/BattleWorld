@@ -37,6 +37,30 @@ test('gear in the pause: the share of health stays, in both directions and howev
   }
 });
 
+test('a purchase in the pause fills the health it adds; the order of buying and changing gear does not matter', () => {
+  for (const heart of [HEARTS[0], HEARTS.at(-1)]) for (const wornFirst of [true, false]) {
+    const play = (...steps) => {
+      const g = newGame(), { game, run, meta } = g, p = run.player;
+      g.sys.director.clearEnemies(); g.sys.director.step = () => {}; run.attacks.length = 0;
+      meta.data.matter = 1e9; meta.data.gear.push(heart.id); if (wornFirst) meta.equip('heart', heart.id);
+      run.level = 50; run.statsDirty = true; game.step(DT); p.hp = run.stats.maxHp * 0.1; game.pause();
+      const hp = p.hp, max = run.stats.maxHp;
+      for (const s of steps) {
+        if (s === 'buy') { for (let k = 0; k < 5; k++) assert.ok(meta.buyMatter('hp')); game.upgradeBought(); } else { meta.equip('heart', s === 'on' ? heart.id : null); game.gearChanged(); }
+      }
+      game.resume(); game.step(DT);
+      return { gain: p.hp - hp, maxGain: run.stats.maxHp - max, share: p.hp / run.stats.maxHp };
+    };
+    const plain = play('buy'), name = `${heart.id}, worn first: ${wornFirst}`;
+    assert.ok(plain.maxGain > 0 && near(plain.gain, plain.maxGain, 1e-9), `${name}: bought health is filled`);
+    for (const steps of ['buy on', 'on buy', 'buy off', 'off buy', 'buy off on', 'off buy on', 'on off buy', 'off on off buy on off']) {
+      const { share } = play(...steps.split(' '));
+      assert.ok(near(share, plain.share, 1e-9), `${name}, ${steps}: ${share} instead of ${plain.share}`);
+    }
+    assert.ok(play('off', 'buy', 'on', 'buy').share > plain.share);
+  }
+});
+
 test('a new tier starts without the rest of hold and frost', () => {
   const g = newGame({ charges: { hold: 1, freeze: 1 } }), { game, run } = g;
   assert.ok(game.useHold() && game.useFreeze());
