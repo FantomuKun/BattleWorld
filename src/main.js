@@ -23,17 +23,17 @@ async function boot() {
   const query = new URLSearchParams(location.search), root = $('ui');
   const pre = createPreloader(root);
   await Promise.all([assets.preload(pre.progress), document.fonts.load('600 32px "Open Sans"').catch(() => {})]);
-  pre.done();
 
   const bus = createBus(), meta = createMeta({ storage: safeStorage() });
   meta.load?.();
   const seed = Number(query.get('seed')) || (Date.now() & 0x7fffffff);
   const game = createGame({ meta, bus, rng: createRng(seed) }), { run } = game;
 
+  let loop = null;                                         // a lost context can come before it exists
   const stage = createStage($('game'), {
     onResize: (view) => game.setView(view.halfW, view.halfH),
-    onLost: () => loop.stop(),
-    onRestored: () => loop.start(),
+    onLost: () => loop?.stop(),
+    onRestored: () => loop?.start(),
   });
   const { scene, renderer } = stage;
   const views = [createBackground, createArena, createHorde, createBoss, createAttacks, createPlayer].map((create) => create(scene, assets, bus));
@@ -41,6 +41,9 @@ async function boot() {
   const input = createInput($('game'), $('joy'), $('knob'));
   bus.on('options', (o) => { stage.setQuality(o.quality); for (const v of views) v.reduceFx = o.reduceFx; });
   stage.resize();
+  await new Promise((r) => setTimeout(r));                 // lets the page breathe between two long tasks
+  stage.warmUp();                                          // behind the loading screen
+  pre.done();
   const ui = createUi(root, game, bus, meta);              // emits the first `options` event
 
   const overlay = query.has('stats') ? (await import('./engine/stats.js')).createStats(renderer) : null;
@@ -67,7 +70,7 @@ async function boot() {
     overlay?.frame(delta, simMs, t1 - t0, performance.now() - t1);
     simMs = 0;
   }
-  const loop = createLoop(update, render);
+  loop = createLoop(update, render);
   loop.start();
 
   if (import.meta.env.DEV) {

@@ -84,15 +84,20 @@ export function withFx(geometry, fx) {
 }
 export const fxAttribute = (n) => new InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(DynamicDrawUsage);
 
-/** Marks the first n items of an instanced attribute for upload without allocating. */
-const ranges = new WeakMap();
+/**
+ * Marks the first n items of an instanced attribute for upload without allocating. The attribute keeps its single range:
+ * three.js would sort the list and empty it after each upload, and both create garbage (2 KiB per frame in a boss fight).
+ */
+function keep() { return this; }                        // no closures in upload: they would cost memory in every call
 export function upload(attr, n) {
   if (n === 0) return;
-  let r = ranges.get(attr);
-  if (!r) ranges.set(attr, (r = { start: 0, count: 0 }));
-  r.count = n * attr.itemSize;
-  attr.updateRanges.length = 0;
-  attr.updateRanges.push(r);
+  const list = attr.updateRanges;
+  if (list.length === 0) {
+    list.push({ start: 0, count: 0 });
+    list.sort = keep;
+    attr.clearUpdateRanges = keep;
+  }
+  list[0].count = (n * attr.itemSize) | 0;
   attr.needsUpdate = true;
 }
 

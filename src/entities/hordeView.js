@@ -1,8 +1,8 @@
 // Normal enemies: one instanced model per type. Ghosts of the previous tier use the same buffers during the transition.
 import { modelMaterial, lerp } from '../engine/shading.js';
-import { TYPES } from '../systems/enemyTypes.js';
+import { TYPES, tierSet } from '../systems/enemyTypes.js';
 import { GAME } from '../config/game.js';
-import { createInstances } from './instanced.js';
+import { createInstances, POSE } from './instanced.js';
 
 export function create(scene, assets) {
   const body = modelMaterial({ wobble: 1 }), shell = modelMaterial({ opacity: 0.55, wobble: 1 });
@@ -17,6 +17,8 @@ export function create(scene, assets) {
     }
     return (byType[type] = byId.get(id));
   }
+  // The first enemies and one model with a shell, so that both materials exist before the first fight (see stage.warmUp).
+  for (const t of [...tierSet(1, null).normal, TYPES.find((t) => !t.boss && assets.get(t.id).shell)]) if (t) viewOf(t.index);
 
   return {
     reduceFx: false,
@@ -29,7 +31,9 @@ export function create(scene, assets) {
       for (let i = 0; i < E.n; i++) {
         if (i === boss) continue;
         const x = lerp(E.px[i], E.x[i], alpha), z = lerp(E.pz[i], E.z[i], alpha), punch = 1 + 0.15 * E.flash[i];
-        viewOf(E.type[i]).add(cx + (x - cx) * near, 0, cz + (z - cz) * near, E.yaw[i], near * punch, E.flash[i], fadeIn, E.id[i] * 1.7, frost);
+        POSE[0] = cx + (x - cx) * near; POSE[1] = 0; POSE[2] = cz + (z - cz) * near; POSE[3] = E.yaw[i]; POSE[4] = near * punch;
+        POSE[5] = E.flash[i]; POSE[6] = fadeIn; POSE[7] = E.id[i] * 1.7; POSE[8] = frost;
+        viewOf(E.type[i]).put();
       }
       if (T.active) {
         const s = this.reduceFx ? 1 : T.ghostScale, fade = 1 - Math.min(1, T.k * 1.15);

@@ -4,7 +4,7 @@ import { createPool } from '../core/pools.js';
 import { modelMaterial, lerp } from '../engine/shading.js';
 import { DEFS, DEF_BY_ID } from '../systems/attacks/defs.js';
 import { GAME } from '../config/game.js';
-import { createInstances } from './instanced.js';
+import { createInstances, POSE } from './instanced.js';
 import { createZones } from './zones.js';
 
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
@@ -38,18 +38,24 @@ export function create(scene, assets, bus) {
   ];
   let last = 0;
 
+  // Centre, interpolation and size of the current frame. Shared instead of passed on: numbers handed to functions that are
+  // picked at run time would each become an object.
+  const at = { x: 0.5, z: 0.5, al: 0.5, size: 0.5 };
   // ---- lasting shapes per attack -----------------------------------------------------------------
   const angle = (st, al) => lerp(st.pa, st.a, al);
-  function orbit(st, x, z, al, target, scale, turn) {
+  function orbit(st, target, scale, turn) {
+    const { x, z, al } = at;
     const a0 = angle(st, al);
     for (let k = 0; k < st.count; k++) { const a = a0 + k * TAU / st.count; target.add(x + Math.sin(a) * st.r, 0.3, z + Math.cos(a) * st.r, a + turn, scale); }
   }
-  function cones(st, d, x, z, al, r, alpha) {
+  function cones(st, d, r, alpha) {
+    const { x, z, al } = at;
     const a = angle(st, al) + Math.PI / 4;
     for (let k = 0; k < 4; k++) zones.sector(x, z, a + k * Math.PI / 2, r, d.angle * RAD / 2, alpha + 0.14 * tick[d.index]);
   }
-  function ring(st, d, x, z, al, size, alpha) { zones.ring(x, z, st.pr ? lerp(st.pr, st.r, al) : st.r, d.width * size * (1 + 0.35 * tick[d.index]), alpha + 0.15 * tick[d.index]); }
-  function barModel(st, d, x, z, al, size) {
+  function ring(st, d, alpha) { const { x, z, al, size } = at; zones.ring(x, z, st.pr ? lerp(st.pr, st.r, al) : st.r, d.width * size * (1 + 0.35 * tick[d.index]), alpha + 0.15 * tick[d.index]); }
+  function barModel(st, d) {
+    const { x, z, al, size } = at;
     const a = angle(st, al);
     for (let k = 0; k < d.arms / 2; k++) {
       const yaw = a + k * Math.PI / 2;
@@ -57,7 +63,8 @@ export function create(scene, assets, bus) {
       for (let s = 0; s < 2; s++) zones.sector(x, z, yaw + s * Math.PI - 0.22, st.r, 0.22, 0.2, 0, 0);        // trail behind the arm
     }
   }
-  function arms(st, d, x, z, al, size) {
+  function arms(st, d, size) {
+    const { x, z, al } = at;
     if (st.t < 0) return;
     const n = 11, a = angle(st, al), k = Math.min(1, st.t / d.time), fade = Math.min(1, k * 6, (1 - k) * 6 + 0.25), step = (st.r - 0.35) / n;
     for (let s = -1; s <= 1; s += 2) {
@@ -72,44 +79,50 @@ export function create(scene, assets, bus) {
     }
   }
   const draw = {
-    Aura(st, d, x, z) { zones.sector(x, z, 0, st.r, Math.PI, 0.20 + 0.12 * tick[d.index]); },
-    Orbit(st, d, x, z, al, size) { orbit(st, x, z, al, orbs, size, 0); },
-    Tentacle: arms,
-    Pulse(st, d, x, z, al, size) {
+    Aura(st, d) { const { x, z } = at; zones.sector(x, z, 0, st.r, Math.PI, 0.20 + 0.12 * tick[d.index]); },
+    Orbit(st, d) { const { size } = at; orbit(st, orbs, size, 0); },
+    Tentacle(st, d) { arms(st, d, at.size); },
+    Pulse(st, d) {
+      const { x, z, al, size } = at;
       if (st.t < 0) return;
       const r = lerp(st.pr, st.r, al), k = r / (d.range * size);
       zones.ring(x, z, r, 0.5 * (1.2 - k), 0.85 * (1.15 - k)); zones.sector(x, z, 0, r, Math.PI, 0.18 * (1 - k), 0, 0);
     },
-    Ring(st, d, x, z, al, size) { ring(st, d, x, z, al, size, 0.72); },
-    Ray(st, d, x, z, al) { cones(st, d, x, z, al, st.r, 0.30); },
-    Radiation(st, d, x, z, al, size) { ring(st, d, x, z, al, size, 0.72); cones(st, d, x, z, al, d.coneRange * size, 0.30); },
-    Irradiation(st, d, x, z, al, size) {
+    Ring(st, d) { ring(st, d, 0.72); },
+    Ray(st, d) { cones(st, d, st.r, 0.30); },
+    Radiation(st, d) { const { size } = at; ring(st, d, 0.72); cones(st, d, d.coneRange * size, 0.30); },
+    Irradiation(st, d) {
+      const { x, z, al, size } = at;
       zones.sector(x, z, 0, lerp(st.pr, st.r, al), Math.PI, 0.16 + 0.10 * tick[d.index], 0, 0);
-      ring(st, d, x, z, al, size, 0.8); cones(st, d, x, z, al, d.coneRange * size, 0.28);
+      ring(st, d, 0.8); cones(st, d, d.coneRange * size, 0.28);
     },
-    Repulsion(st, d, x, z, al, size) {
-      arms(st, d, x, z, al, size * 1.15);
+    Repulsion(st, d) {
+      const { x, z, size } = at;
+      arms(st, d, size * 1.15);
       if (st.t >= 0) { const k = Math.min(1, st.t / d.time); zones.ring(x, z, st.r * k, 0.22, 0.55 * (1 - k)); }
     },
-    Burst(st, d, x, z, al, size) { orbit(st, x, z, al, orbs, size * (1 + 0.3 * tick[d.index]), 0); },
-    Citadel(st, d, x, z, al, size) {
+    Burst(st, d) { const { size } = at; orbit(st, orbs, size * (1 + 0.3 * tick[d.index]), 0); },
+    Citadel(st, d) {
+      const { x, z, al, size } = at;
       zones.sector(x, z, 0, st.r, Math.PI, 0.20);
       const a0 = angle(st, al), D = d.plateDist * size;
       for (let k = 0; k < d.plates; k++) { const a = a0 + k * TAU / d.plates; plates.add(x + Math.sin(a) * D, 0.1, z + Math.cos(a) * D, a, 1.15 * size); }
     },
-    'Stasis Field'(st, d, x, z, al, size) {
-      zones.sector(x, z, 0, st.r, Math.PI, 0.16, 1, 0); ring(st, d, x, z, al, size, 0.72);
+    'Stasis Field'(st, d) {
+      const { x, z } = at;
+      zones.sector(x, z, 0, st.r, Math.PI, 0.16, 1, 0); ring(st, d, 0.72);
       zones.ring(x, z, st.r * (1 - (last * 0.35) % 0.7), 0.06, 0.4);                                        // slow inward ripple
     },
-    Sentinel(st, d, x, z, al, size) { orbit(st, x, z, al, gliders, 1.8 * size, Math.PI / 2); zones.ring(x, z, st.r, 0.05, 0.3); },
+    Sentinel(st, d) { const { x, z, size } = at; orbit(st, gliders, 1.8 * size, Math.PI / 2); zones.ring(x, z, st.r, 0.05, 0.3); },
     Bar: barModel, Cross: barModel,
-    Cardinal(st, d, x, z, al, size) { barModel(st, d, x, z, al, size); cones(st, d, x, z, al, d.coneRange * size, 0.24); },
-    Laser(st, d, x, z, al, size) {
+    Cardinal(st, d) { const { size } = at; barModel(st, d); cones(st, d, d.coneRange * size, 0.24); },
+    Laser(st, d) {
+      const { x, z, al, size } = at;
       if (!st.on) return;
       const a = angle(st, al), w = d.width * size * (1.1 + 0.5 * tick[d.index]);
       zones.beam(x, z, a, st.r, w * 1.9, 0.22, 0, 0, 0, 3); zones.beam(x, z, a, st.r, w, 0.95, 0, 1, 0, 3);
     },
-    Helios(st, d, x, z, al) { cones(st, d, x, z, al, st.r, 0.34); },
+    Helios(st, d) { cones(st, d, st.r, 0.34); },
   };
   const drawOf = DEFS.map((d) => draw[d.id] ?? null);
 
@@ -137,6 +150,7 @@ export function create(scene, assets, bus) {
       const p = run.player, x = lerp(p.px, p.x, al), z = lerp(p.pz, p.z, al), size = run.stats ? run.stats.size : 1, S = run.shots, X = run.enemyShots;
       const T = run.transition, dt = Math.max(0, Math.min(0.1, run.time - last));
       last = run.time;
+      at.x = x; at.z = z; at.al = al; at.size = size;
       zones.begin();
       for (let k = 0; k < all.length; k++) all[k].begin();
       for (let k = 0; k < tick.length; k++) if (tick[k] > 0) tick[k] = Math.max(0, tick[k] - dt * 5);
@@ -144,7 +158,7 @@ export function create(scene, assets, bus) {
       if (!T.active && run.phase !== 'over' && run.phase !== 'idle') {
         for (let k = 0; k < run.attacks.length; k++) {
           const d = DEF_BY_ID[run.attacks[k].id], st = run.attackStates[d.index], f = drawOf[d.index];
-          if (f && st.active) f(st, d, x, z, al, size);
+          if (f && st.active) f(st, d);
         }
         bossShapes(run, al);
         for (let i = F.n - 1; i >= 0; i--) {
@@ -156,7 +170,7 @@ export function create(scene, assets, bus) {
         }
       }
       if (T.active) {                                                          // yellow shock ring of the growth
-        const reach = Math.hypot(run.view.halfW, run.view.halfH), k = T.t / GAME.transition, a = this.reduceFx ? 0.35 : 0.9;
+        const reach = Math.sqrt(run.view.halfW * run.view.halfW + run.view.halfH * run.view.halfH), k = T.t / GAME.transition, a = this.reduceFx ? 0.35 : 0.9;
         zones.sector(x, z, 0, 0.6 + reach * k * 1.1, Math.PI, 0.16 * a * (1 - k), 0, 0);
         if (k > 0.12) zones.ring(x, z, 0.6 + reach * (k - 0.12), 0.2 + 0.4 * k, 0.5 * a * (1 - k));
         zones.ring(x, z, 0.6 + reach * k * 1.1, 0.35 + 1.1 * k, a * (1 - k * k));
@@ -164,7 +178,9 @@ export function create(scene, assets, bus) {
 
       for (let i = 0; i < S.n; i++) {
         const kind = S.kind[i], spin = kind === 2 || kind === 3 ? S.age[i] * 5 : 0;
-        shots[kind].add(lerp(S.px[i], S.x[i], al), 0.3, lerp(S.pz[i], S.z[i], al), Math.atan2(S.vx[i], S.vz[i]) + spin, S.r[i] * SHOT_SCALE[kind]);
+        POSE[0] = lerp(S.px[i], S.x[i], al); POSE[1] = 0.3; POSE[2] = lerp(S.pz[i], S.z[i], al); POSE[3] = Math.atan2(S.vx[i], S.vz[i]) + spin; POSE[4] = S.r[i] * SHOT_SCALE[kind];
+        POSE[5] = 0; POSE[6] = 1; POSE[7] = 0; POSE[8] = 0;
+        shots[kind].put();
       }
       for (let i = 0; i < X.n; i++) enemyShots.add(lerp(X.px[i], X.x[i], al), 0.3, lerp(X.pz[i], X.z[i], al), 0, X.r[i] * 1.5 / 0.15);
       for (let k = 0; k < all.length; k++) all[k].end();

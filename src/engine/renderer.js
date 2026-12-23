@@ -4,6 +4,17 @@ import { createCamera } from './camera.js';
 
 const CAP = { low: 1, medium: 1.25, high: 1.5 };
 
+// Same result as Array.prototype.sort (stable), but without its temporary arrays: three.js sorts its lists in every frame.
+function insertionSort(before) {
+  for (let i = 1; i < this.length; i++) {
+    const item = this[i];
+    let j = i;
+    while (j > 0 && before(item, this[j - 1]) < 0) { this[j] = this[j - 1]; j--; }
+    this[j] = item;
+  }
+  return this;
+}
+
 export function createStage(canvas, { onResize, onLost, onRestored } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NoToneMapping;
@@ -25,7 +36,18 @@ export function createStage(canvas, { onResize, onLost, onRestored } = {}) {
   return {
     renderer, scene, cam, resize,
     setQuality(q) { if (q in CAP && q !== quality) { quality = q; resize(); } },
-    render() { renderer.render(scene, cam.camera); },
+    render() {
+      const list = renderer.renderLists.get(scene, 0);      // a new one after a lost context
+      if (list.opaque.sort !== insertionSort) list.opaque.sort = list.transparent.sort = insertionSort;
+      renderer.render(scene, cam.camera);
+    },
+    /** Draws everything once, hidden things too, so that no shader is linked and no texture sent in the middle of a fight. */
+    warmUp() {
+      const hidden = [];
+      scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+      this.render();
+      for (const o of hidden) o.visible = false;
+    },
     dispose() { observer.disconnect(); renderer.dispose(); },
   };
 }

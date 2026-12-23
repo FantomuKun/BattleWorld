@@ -37,10 +37,12 @@ Angriffe laufen automatisch. Der Fortschritt liegt im `localStorage` des Browser
 ```bash
 npm test                    # Unit-Tests in Node, ohne Browser
 npm run test:e2e            # Browser-Test samt Messung, dauert einige Minuten
+npm run test:full           # ganze Runs im Browser bis zum Sieg und bis zum Game Over, etwa 12 Minuten
+npm run test:load           # Speicherpausen und Dauerlast in Tier 20, etwa 40 Minuten
 npm run balance -- --profiles 12 --runs 50     # Balance-Simulation mit einem Bot
 ```
 
-Der Browser-Test braucht Playwright mit Chromium (`npm install -g playwright && npx playwright install chromium`). Er startet seinen Server selbst. Optionen: `--only <Teil des Namens>`, `--no-bench`, `--port <n>`.
+Die Browser-Tests brauchen Playwright mit Chromium (`npm install -g playwright && npx playwright install chromium`). Sie starten ihren Server selbst. Optionen: `--only <Teil des Namens>`, `--port <n>`, dazu `--no-bench` (e2e), `--seed <n>` und `--shots <Ordner>` (full), `--minutes <n>` (load).
 
 `?stats` an der Adresse zeigt Bildrate, Rechenzeiten und Draw Calls, `?seed=7` macht den Zufall wiederholbar.
 

@@ -1,45 +1,16 @@
 // Browser test of the whole game: node tests/g1/e2e.mjs [--port 5181] [--only name] [--no-bench]
 // Uses the Chromium and Playwright of the machine; starts and stops its own server. No GPU: frame rates mean nothing here,
 // so the bench only checks CPU time, draw calls, triangles, allocation and leaks (TECH_SPEC 7).
-import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { createServer, preview } from 'vite';
+import { preview } from 'vite';
+import { root, port, browser, watch, open, runAll, SCENES, setScene, measure, benchLine } from './harness.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? fallback : process.argv[i + 1]; };
-const port = Number(arg('port', 5181)), only = arg('only', null);
+const START_KIB = 64;                                     // proposal of G1, to be confirmed in TECH_SPEC 7
 
-function playwright() {
-  const local = createRequire(import.meta.url);
-  try { return local('playwright'); } catch { /* fall through to the global install */ }
-  return createRequire(path.join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'x.js'))('playwright');
-}
-const { chromium } = playwright();
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
-// Own cache folder: a dev server of someone else on this project is not disturbed. No reload while files are edited.
-const server = await createServer({ root, cacheDir: path.join(root, 'node_modules/.vite-e2e'), logLevel: 'error', server: { port, strictPort: true, hmr: false } });
-await server.listen();
-const base = `http://localhost:${port}/`;
-
-const problems = [];
-function watch(page) {
-  page.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|GL Driver/.test(m.text()))) problems.push(`${m.type()}: ${m.text()}`); });
-  page.on('pageerror', (e) => problems.push(`exception: ${e.stack ?? e}`));
-  page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
-  page.on('requestfailed', (r) => problems.push(`failed ${r.url()}`));
-}
-async function open(options = {}, query = '?seed=7') {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options }), page = await context.newPage();
-  watch(page);
-  await page.goto(base + query);
-  await page.waitForFunction(() => window.__test && document.querySelector('[data-screen="title"]'), null, { timeout: 60000 });
-  return page;
-}
 /** Through the real interface: title -> attack -> game. */
 async function play(page) {
   await page.getByRole('button', { name: 'Start', exact: true }).click();
@@ -169,15 +140,8 @@ const tests = {
     const page = await open();
     const r = await page.evaluate(() => {
       const t = __test, rows = [];
-      t.loop.stop(); t.god = true;
       const kit = ['Radiation', 'Orbit', 'Citadel', 'Bar', 'Laser', 'Tentacle'];
-      // Views are built and uploaded at first use: touch every enemy, boss and pickup once, so that any later growth is a leak.
-      t.start('Projectile');
-      for (const path of ['sea', 'land']) for (let tier = 1; tier <= 20; tier++) { t.toTier(tier, path); t.fill(24); t.boss(); t.advance(1 / 60); }
-      const hidden = [];
-      t.stage.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
-      t.stage.render();
-      for (const o of hidden) o.visible = false;
+      t.touchAll();
       for (let k = 0; k < 11; k++) {
         t.start('Projectile'); t.advance(0.5);
         for (const tier of [2, 8, 9, 14, 16, 20]) { t.toTier(tier, k % 2 ? 'sea' : 'land'); t.give(...kit); t.boss(); t.advance(1.5); t.finishTier(); t.advance(0.1); if (t.run.phase === 'choice') { t.game.chooseCard(0); t.advance(1.4); } }
@@ -192,24 +156,35 @@ const tests = {
     return `geometries ${a.geometries}→${z.geometries}, textures ${a.textures}→${z.textures}, programs ${a.programs}→${z.programs}, heap ${(a.heap / 1e6).toFixed(1)}→${(z.heap / 1e6).toFixed(1)} MB`;
   },
   async 'bench: 500 enemies, CPU slowed down 4 times'() {                       // small canvas: same view in metres, less work for the software renderer
-    const lines = [], page = await open({ viewport: { width: 720, height: 450 } }), cdp = await page.context().newCDPSession(page);
-    const over = [], kits = { fusions: [2, ['Radiation', 'Orbit', 'Projectile', 'Volley', 'Tentacle', 'Pulse']], bossFight: [8, ['Cardinal', 'Citadel', 'Armed Nef', 'Barrage Fire', 'Burst', 'Irradiation'], true], space: [18, ['Helios', 'Laser', 'Orbit', 'Fleet', 'Clone', 'Impact Salvo']] };
-    for (const [name, [tier, attacks, boss]] of Object.entries(kits)) {
-      await page.evaluate(([tier, attacks, boss]) => { const t = __test; t.loop.stop(); t.god = true; t.start('Projectile'); t.toTier(tier); t.give(...attacks); if (boss) t.boss(); t.fill(500); t.advance(3); }, [tier, attacks, boss]);
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-      // The throttle stalls the thread for about 1 ms at random moments: median of three windows instead of one p95.
-      const windows = [];
-      for (let k = 0; k < 3; k++) windows.push(await page.evaluate(() => __test.bench(120, 20)));
-      const mid = (key) => windows.map((w) => w[key].p95).sort((x, y) => x - y)[1], b = windows[2];
-      b.simSync.p95 = mid('simSync'); b.submit.p95 = mid('submit');
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-      const bytes = await page.evaluate(() => __test.allocation(300));
-      lines.push(`${name}: n=${b.enemies}  sim+sync p50 ${b.simSync.p50.toFixed(1)} / p95 ${b.simSync.p95.toFixed(1)} ms  submit p50 ${b.submit.p50.toFixed(1)} / p95 ${b.submit.p95.toFixed(1)} ms  ${b.calls} calls  ${b.triangles} tris  ${(bytes / 1024).toFixed(2)} KiB/frame`);
-      if (b.simSync.p95 > 4) over.push(`${name} sim+sync ${b.simSync.p95.toFixed(1)} ms`);
+    const lines = [], over = [], page = await open({ viewport: { width: 720, height: 450 } }), cdp = await page.context().newCDPSession(page);
+    for (const name of Object.keys(SCENES)) {
+      await page.evaluate(setScene, SCENES[name]); await page.evaluate(() => __test.advance(3));
+      const b = await measure(page, cdp);
+      lines.push(`${name}: ${benchLine(b)}`);
+      const limit = name === 'bossFight' ? 4.4 : 4;                               // TECH_SPEC 7
+      if (b.simSync.p95 > limit) over.push(`${name} sim+sync ${b.simSync.p95.toFixed(1)} ms`);
       if (b.submit.p95 > 4) over.push(`${name} submit ${b.submit.p95.toFixed(1)} ms`);
       if (b.calls > 60) over.push(`${name} ${b.calls} draw calls`);
       if (b.triangles > 500000) over.push(`${name} ${b.triangles} triangles`);
-      if (bytes > 5120) over.push(`${name} ${bytes.toFixed(0)} bytes per frame`);
+    }
+    await page.context().close();
+    if (over.length) throw new Error(`over budget: ${over.join(', ')}\n    ${lines.join('\n    ')}`);
+    return lines.join('\n    ');
+  },
+  async 'allocation: start of the game and 500 enemies'() {
+    const lines = [], over = [], kib = (v) => v / 1024;
+    // first two seconds of the first fight on a cold page
+    const first = await open(); await play(first);
+    const start = kib(await first.evaluate(() => { __test.loop.stop(); return __test.allocation({ frames: 120, warmup: 0, window: 4 }); }));
+    lines.push(`start: ${start.toFixed(1)} KiB/frame in the first 120 frames`); if (start > START_KIB) over.push(`start ${start.toFixed(1)} KiB`);
+    await first.context().close();
+    const page = await open({ viewport: { width: 720, height: 450 } });
+    for (const name of Object.keys(SCENES)) {
+      await page.evaluate(setScene, SCENES[name]);
+      const plain = kib(await page.evaluate(() => __test.allocation())), more = kib(await page.evaluate(() => __test.allocation({ warmup: 0, extra: 20480 }))) - plain;
+      lines.push(`${name}: ${plain.toFixed(1)} KiB/frame, 20 KiB more on purpose are measured as ${more.toFixed(1)}`);
+      if (plain > 5) over.push(`${name} ${plain.toFixed(1)} KiB`);
+      assert.ok(Math.abs(more - 20) < 1.5, `the measurement itself is wrong: ${more.toFixed(1)} instead of 20 KiB`);
     }
     await page.context().close();
     if (over.length) throw new Error(`over budget: ${over.join(', ')}\n    ${lines.join('\n    ')}`);
@@ -234,20 +209,4 @@ const tests = {
   },
 };
 
-let failed = 0;
-for (const [name, run] of Object.entries(tests)) {
-  if (only && !name.includes(only)) continue;
-  if (process.argv.includes('--no-bench') && name.startsWith('bench')) continue;
-  problems.length = 0;
-  const t = Date.now();
-  try {
-    const note = await run();
-    if (problems.length) throw new Error(`browser reported:\n    ${problems.slice(0, 5).join('\n    ')}`);
-    console.log(`ok    ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)${note ? `\n    ${note}` : ''}`);
-  } catch (error) { failed++; console.log(`FAIL  ${name}\n    ${error.message}${problems.length ? `\n    browser: ${problems.slice(0, 5).join('\n    ')}` : ''}`); }
-  for (const context of browser.contexts()) await context.close();        // a failed test must not disturb the next one
-}
-await browser.close();
-await server.close();
-console.log(failed ? `${failed} failed` : 'all passed');
-process.exit(failed ? 1 : 0);
+await runAll(tests, (name) => process.argv.includes('--no-bench') && /^(bench|allocation)/.test(name));

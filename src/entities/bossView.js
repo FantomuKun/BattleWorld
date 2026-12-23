@@ -23,6 +23,8 @@ export function create(scene, assets) {
     }
     return m;
   }
+  const early = TYPES.find((t) => t.boss && assets.get(t.id).shell);
+  if (early) modelOf(early.id);                                    // both materials exist before the first fight (see stage.warmUp)
 
   return {
     sync(run, alpha) {

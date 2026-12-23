@@ -148,11 +148,12 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 |---|---|
 | n=500: `sim + sync` p95 / `submit` p95 | 4 ms / 4 ms; Boss-Szene mit 6 Fusionen: sim + sync 4,4 ms (Lead-Entscheid) |
 | Draw Calls / Triangles | 60 / 500 000 |
-| Allokation pro Frame | 5 KiB nach dem Aufwärmen (Boss-Szene derzeit 12,5: BUG-005); Startphase OFFEN, erste Messung war fehlerhaft |
+| Allokation pro Frame, n=500 | 5 KiB nach dem Aufwärmen; 64 KiB im Mittel der ersten 120 Frames eines frischen Runs (V8 legt Zahlen als Objekte an, bis die Schleifen übersetzt sind) |
+| Speicherpausen in 60 s | höchstens 4 von 3600 Bildern verloren (Arbeit + Pause > 16,7 ms; ohne die Zeichenarbeit des Browsers) |
 | Geometrien, Texturen, Programme nach 10 Restarts | unverändert |
 | Konsole | 0 Fehler, 0× 404 |
 
-`?bench` und `window.__test` (nur Dev/Test) nach Abschnitt 8 des Technikberichts. Die 60 FPS sind hier nicht messbar und müssen auf echter Hardware geprüft werden (`?stats`).
+`?bench` und `window.__test` (nur Dev/Test) nach Abschnitt 8 des Technikberichts. Die 60 FPS sind hier nicht messbar und müssen auf echter Hardware geprüft werden (`?stats`). Messfenster der Allokation beginnen direkt nach einer erzwungenen Bereinigung, sonst bleibt freigegebener Müll unsichtbar; eine Gegenprobe mit bekannter Menge läuft im Test mit.
 
 ## 8. Zusammenarbeit
 Agents committen und pushen nicht, das macht der Lead nach der Abnahme. `npm install` nur durch G1. Experimente im Scratchpad. Blockiert dich eine fremde Datei, melde es, statt sie zu ändern.

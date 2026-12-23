@@ -34,6 +34,12 @@ export function createTestHook({ game, meta, bus, stage, loop, input, update, sy
       }
       for (let i = 0; i < run.enemies.n; i++) run.enemies.hp[i] = run.enemies.maxHp[i] = hp;
     },
+    /** Views are built and uploaded at first use: touches every enemy, boss and pickup once, so that any later growth is a leak. */
+    touchAll() {
+      loop.stop(); hook.god = true; hook.start('Projectile');
+      for (const path of ['sea', 'land']) for (let tier = 1; tier <= GAME.lastTier; tier++) { hook.toTier(tier, path); hook.fill(24); hook.boss(); hook.advance(1 / 60); }
+      stage.warmUp();
+    },
     /** Runs fixed steps by hand and draws one frame. Stop the loop first. */
     advance(seconds) {
       for (let i = Math.round(seconds * 60); i > 0; i--) update(1 / 60);
@@ -57,22 +63,28 @@ export function createTestHook({ game, meta, bus, stage, loop, input, update, sy
       return out;
     },
     /**
-     * Heap growth per frame in bytes; needs --enable-precise-memory-info and --js-flags=--expose-gc. A fresh page allocates up
-     * to 9 KiB per frame at first and settles near 1 KiB after about 1300 frames: the warm-up keeps that out of the steady value.
+     * Allocated bytes per frame; needs --enable-precise-memory-info and --js-flags=--expose-gc. A collection inside a window
+     * would hide what it frees, so every window starts right after one and ends long before the next is due
+     * (a cold page allocates more: use shorter windows there).
+     * extra: allocates so many additional bytes per frame, to check the measurement itself.
      */
-    allocation(frames = 300, warmup = 1320) {
+    allocation({ frames = 300, warmup = 1320, window: size = 20, extra = 0 } = {}) {
       // Frames without a pause pile up in the GPU process (software rendering: 36 s for 600 frames) and would slow down whatever
       // is measured next. One pixel is enough here, the work in JavaScript is the same; reading it back empties the queue.
-      const { renderer } = stage, gl = renderer.getContext();
+      const { renderer } = stage, gl = renderer.getContext(), memory = () => performance.memory.usedJSHeapSize;
+      const frame = () => { update(1 / 60); sync(0.5); stage.render(); if (extra) window.__sink = new Array((extra - 24) / 4).fill(0); };      // 4 bytes per entry plus two headers
       renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true);
-      for (let i = 0; i < warmup; i++) { update(1 / 60); sync(0.5); stage.render(); }
-      window.gc?.();
-      const before = performance.memory.usedJSHeapSize;
-      for (let i = 0; i < frames; i++) { update(1 / 60); sync(0.5); stage.render(); }
-      const bytes = (performance.memory.usedJSHeapSize - before) / frames;
+      for (let i = 0; i < warmup; i++) frame();
+      let bytes = 0;
+      for (let i = 0; i < frames; i += size) {
+        window.gc();
+        const before = memory();
+        for (let k = 0; k < size; k++) frame();
+        bytes += memory() - before;
+      }
       renderer.setScissorTest(false);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-      return bytes;
+      return bytes / frames;
     },
   };
   return hook;
