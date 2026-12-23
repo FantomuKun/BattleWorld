@@ -148,7 +148,7 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 |---|---|
 | n=500: `sim + sync` p95 / `submit` p95 | 4 ms / 4 ms; Boss-Szene mit 6 Fusionen: sim + sync 4,4 ms (Lead-Entscheid) |
 | Draw Calls / Triangles | 60 / 500 000 |
-| Allokation pro Frame | 5 KiB nach dem Aufwärmen, 12 KiB in den ersten 120 Bildern |
+| Allokation pro Frame | 5 KiB nach dem Aufwärmen (Boss-Szene derzeit 12,5: BUG-005); Startphase OFFEN, erste Messung war fehlerhaft |
 | Geometrien, Texturen, Programme nach 10 Restarts | unverändert |
 | Konsole | 0 Fehler, 0× 404 |
 
