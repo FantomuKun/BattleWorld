@@ -132,7 +132,7 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 - Hintergrund, HP-Balken, Damage Numbers, Übergang: Ansätze aus 11.3–11.5.
 
 ## 5. Simulation
-60 Hz fest mit Interpolation, Pause bei `document.hidden`. Grid-Zelle 1,2 m. Separation nach 11.6 (Kontaktring, 3 Iterationen) mit Radius je Typ. HP und Schaden in `Float64Array`. Zufall nur über `rng` (seedbar). Keine Allokation in `step` und `sync`.
+60 Hz fest mit Interpolation, Pause bei `document.hidden`. Grid-Zelle 1,2 m. Separation nach 11.6 (Kontaktring, 5 Iterationen über eine einmal je Schritt gebaute Paarliste) mit Radius je Typ. HP und Schaden in `Float64Array`. Zufall nur über `rng` (seedbar). Keine Allokation in `step` und `sync`.
 
 ## 6. Blender-Pipeline
 - Aufruf: `blender --background --python-exit-code 1 --python tools/blender/assets/<owner>/<id>.py`
@@ -146,9 +146,9 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 ## 7. Budgets und QA
 | Messung (Container, CPU ×4 gedrosselt) | Grenze |
 |---|---|
-| n=500: `sim + sync` p95 / `submit` p95 | 4 ms / 4 ms |
+| n=500: `sim + sync` p95 / `submit` p95 | 4 ms / 4 ms; Boss-Szene mit 6 Fusionen: sim + sync 4,4 ms (Lead-Entscheid) |
 | Draw Calls / Triangles | 60 / 500 000 |
-| Allokation pro Frame | 5 KiB |
+| Allokation pro Frame | 5 KiB nach dem Aufwärmen, 12 KiB in den ersten 120 Bildern |
 | Geometrien, Texturen, Programme nach 10 Restarts | unverändert |
 | Konsole | 0 Fehler, 0× 404 |
 

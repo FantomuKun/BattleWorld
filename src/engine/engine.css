@@ -1,0 +1,7 @@
+/* Canvas and joystick only (G1). Everything else is styled in style.css (G2). */
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #949494; }
+#game { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+#joy { position: fixed; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; box-sizing: border-box; border-radius: 50%; border: 3px solid #ffffff88; background: #0a0a0a22; pointer-events: none; z-index: 5; }
+#joy[hidden] { display: none; }
+#knob { position: absolute; left: 32px; top: 32px; width: 50px; height: 50px; border-radius: 50%; background: #f7d358cc; }
+#stats { position: fixed; right: 8px; bottom: 8px; margin: 0; padding: 6px 8px; font: 11px/1.4 monospace; color: #fff; background: #0a0a0acc; pointer-events: none; z-index: 1000; }
