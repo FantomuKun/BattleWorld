@@ -149,7 +149,7 @@ Auf dunklem Hintergrund (ab T17) bekommen dunkle Gegner einen hellen Rand (Insta
 Orthografisch, 75° Neigung (fast Draufsicht, Volumen bleibt sichtbar), kein Yaw. Hochformat: 10 m sichtbare Breite; Querformat: 17 m sichtbare Höhe. Spieler mittig, Kern immer 1,0 m = 10 % der Breite im Hochformat.
 
 ### 6.4 Proportionen (m)
-Spieler-Kern 1,0 · Halos 1,35 / 1,7 / 2,0 / 2,4 mit Deckkraft 0,65 → 0,15 · Swarm 0,6 · Fast 0,7 · Tank 1,0 · Formation 1,2 · Boss 3,4 · Orbit-Kugel 0,65 auf Radius 2,3 · Projektil 0,24 · Ring außen 4,5, Strich 0,33 · Kegel 3,7.
+Spieler-Kern 1,0 (Form 1 gesamt 1,1; Formen 2–5 mit Anbauten gesamt 1,35, Treffer- und Kontaktradius bleibt 0,5) · Halos 1,35 / 1,7 / 2,0 / 2,4 mit Deckkraft 0,65 → 0,15 · Swarm 0,6 · Fast 0,7 · Tank 1,0 · Formation 1,2 · Boss 3,4 · Orbit-Kugel 0,65 auf Radius 2,3 · Projektil 0,24 · Ring außen 4,5, Strich 0,33 · Kegel 3,7.
 
 ### 6.5 Formsprache
 
@@ -167,7 +167,7 @@ Rollen müssen ohne Farbe erkennbar sein: Swarm kompakt-rund, Fast länglich mit
 
 ### 6.6 Wachstum [K]
 - **Jeder Tier-Aufstieg (1,2 s):** gelber Schockring, alte Gegner schrumpfen auf 30 % und lösen sich auf, Hintergrund zoomt heraus.
-- **Formwechsel** bei Tier 5, 9, 15, 18 (`player_form_1..5`): Kern flasht weiß, alte Form implodiert, neue wächst elastisch auf 1,0 m (Overshoot 1,25). Bildschirmgröße bleibt gleich.
+- **Formwechsel** bei Tier 5, 9, 15, 18 (`player_form_1..5`): Kern flasht weiß, alte Form implodiert, neue wächst elastisch auf Skalierung 1,0 (Overshoot 1,25; Kern 1,0 m). Bildschirmgröße bleibt gleich.
 
 ### 6.7 Arena
 160 × 160 m, Spieler startet mittig, Grenze aus `border_*`-Segmenten. Der Boden ist der Hintergrund-Shader; `tile_*` liegt als durchscheinendes Relief (Deckkraft 0,25) darüber. Kacheln und Deko wechseln pro Band. Deko hat keine Kollision.

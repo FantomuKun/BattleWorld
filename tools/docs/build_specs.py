@@ -40,7 +40,7 @@ for (t, path), xs in sorted(tiers.items()):
 
 for n, (a, b, d) in enumerate([(1, 4, 'Teilchen-Kern: glatte Leuchtkugel mit einem Ring'), (5, 8, 'Molekuel/Zelle: Kern mit gebundenen Satellitenkugeln'),
         (9, 14, 'Organismus: Kern mit Segmentpanzer'), (15, 17, 'Raumkoerper: Kern mit Orbitalringen'), (18, 20, 'Stern: Kern mit Korona-Zacken')], 1):
-    add(f'player_form_{n}', 'player', 'blender1', 1.0, 2000, f'Tier {a}-{b}. {d}. Kerndurchmesser immer 1,0 m')
+    add(f'player_form_{n}', 'player', 'blender1', 1.1 if n == 1 else 1.35, 2000, f'Tier {a}-{b}. {d}. Kerndurchmesser immer 1,0 m, Anbauten ragen bis zur Gesamtgroesse heraus')
 for i, s, tr, n in [('proj_basic', .24, 60, 'kleine Kugel, weisser Rand als eigenes Farbband'), ('proj_orb', .65, 160, 'Orbit-Kugel, weisser Rand'),
         ('proj_sharp', .5, 60, 'schlanke Nadel, zeigt nach vorn'), ('proj_bounce', .4, 100, 'facettierte Kugel'), ('proj_clone', .8, 80, 'Quader mit weissen Kanten'),
         ('proj_fleet', .45, 60, 'Dreiecks-Gleiter'), ('proj_enemy', .3, 60, 'dunkle Kugel mit hellem Kern (Bossschuss)'),

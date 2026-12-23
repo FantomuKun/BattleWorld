@@ -104,11 +104,11 @@ Ausnahmen beim Pivot: `weapon_bar` Mitte, `proj_*` Körpermitte, `tile_*` Oberka
 | `enemy_void_dominion` | enemy | C_space | 1.2 | 450 | Tier 20, fast; Formation aus vereinfachten Einzelmodellen |
 | `enemy_war_moon` | enemy | C_space | 1.0 | 300 | Tier 20, tank |
 | `boss_sun` | boss | C_space | 3.4 | 3000 | Boss Tier 20; telegraph-taugliche Vorderseite |
-| `player_form_1` | player | – | 1.0 | 2000 | Tier 1-4. Teilchen-Kern: glatte Leuchtkugel mit einem Ring. Kerndurchmesser immer 1,0 m |
-| `player_form_2` | player | – | 1.0 | 2000 | Tier 5-8. Molekuel/Zelle: Kern mit gebundenen Satellitenkugeln. Kerndurchmesser immer 1,0 m |
-| `player_form_3` | player | – | 1.0 | 2000 | Tier 9-14. Organismus: Kern mit Segmentpanzer. Kerndurchmesser immer 1,0 m |
-| `player_form_4` | player | – | 1.0 | 2000 | Tier 15-17. Raumkoerper: Kern mit Orbitalringen. Kerndurchmesser immer 1,0 m |
-| `player_form_5` | player | – | 1.0 | 2000 | Tier 18-20. Stern: Kern mit Korona-Zacken. Kerndurchmesser immer 1,0 m |
+| `player_form_1` | player | – | 1.1 | 2000 | Tier 1-4. Teilchen-Kern: glatte Leuchtkugel mit einem Ring. Kerndurchmesser immer 1,0 m, Anbauten ragen bis zur Gesamtgroesse heraus |
+| `player_form_2` | player | – | 1.35 | 2000 | Tier 5-8. Molekuel/Zelle: Kern mit gebundenen Satellitenkugeln. Kerndurchmesser immer 1,0 m, Anbauten ragen bis zur Gesamtgroesse heraus |
+| `player_form_3` | player | – | 1.35 | 2000 | Tier 9-14. Organismus: Kern mit Segmentpanzer. Kerndurchmesser immer 1,0 m, Anbauten ragen bis zur Gesamtgroesse heraus |
+| `player_form_4` | player | – | 1.35 | 2000 | Tier 15-17. Raumkoerper: Kern mit Orbitalringen. Kerndurchmesser immer 1,0 m, Anbauten ragen bis zur Gesamtgroesse heraus |
+| `player_form_5` | player | – | 1.35 | 2000 | Tier 18-20. Stern: Kern mit Korona-Zacken. Kerndurchmesser immer 1,0 m, Anbauten ragen bis zur Gesamtgroesse heraus |
 | `proj_basic` | weapon | – | 0.24 | 60 | kleine Kugel, weisser Rand als eigenes Farbband |
 | `proj_orb` | weapon | – | 0.65 | 160 | Orbit-Kugel, weisser Rand |
 | `proj_sharp` | weapon | – | 0.5 | 60 | schlanke Nadel, zeigt nach vorn |
