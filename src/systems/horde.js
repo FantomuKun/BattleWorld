@@ -13,7 +13,7 @@ export function createHorde(ctx) {
 
   const { x: X, z: Z } = E;
   const pairA = new Int32Array(MAX_PAIRS), pairB = new Int32Array(MAX_PAIRS);
-  let lastHit = -1e9;                                              // time of the last contact hit at the start of a run
+  let lastHit = -1e9;                                              // time of the last contact hit in the opening of this run
   function push(i, cx, cz, min) {                                  // out of a hard disc
     const dx = X[i] - cx, dz = Z[i] - cz, d2 = dx * dx + dz * dz;
     if (d2 >= min * min) return;
@@ -23,12 +23,14 @@ export function createHorde(ctx) {
   }
 
   return {
+    reset() { lastHit = -1e9; },
+
     step(dt) {
       const n = E.n, tx = run.player.x, tz = run.player.z;
       const { x, z, px, pz, kx, kz, r, yaw, flash, hitCd, phase, slowT } = E;
       const frozen = run.freezeT > 0, boss = run.boss ? run.boss.index : -1;
       const decay = Math.exp(-GAME.knockback.decay * dt), kStep = (1 - decay) / GAME.knockback.decay;
-      const view = run.view, far = Math.hypot(view.halfW, view.halfH) + GAME.tiers.recycleDist;
+      const view = run.view, far = Math.sqrt(view.halfW * view.halfW + view.halfH * view.halfH) + GAME.tiers.recycleDist;
 
       for (let i = 0; i < n; i++) {
         px[i] = x[i]; pz[i] = z[i];
@@ -91,6 +93,8 @@ export function createHorde(ctx) {
           if (i === boss) continue;
           if (boss >= 0) push(i, bx, bz, br + r[i]);               // the boss is wider than the grid cells
           push(i, tx, tz, PR + r[i]);                              // nobody inside the player disc
+          const lim = GAME.arenaHalf - r[i];                       // the border is stronger than both
+          X[i] = Math.max(-lim, Math.min(lim, X[i])); Z[i] = Math.max(-lim, Math.min(lim, Z[i]));
         }
       }
     },
@@ -109,7 +113,7 @@ export function createHorde(ctx) {
     touch(i) {
       if (E.hitCd[i] > 0 || E.hp[i] <= 0) return;
       if (run.time < GAME.tiers.intro.graceUntil) {
-        if (run.time >= lastHit && run.time < lastHit + GAME.tiers.intro.grace) return;       // >=: a new run starts at 0 again
+        if (run.time < lastHit + GAME.tiers.intro.grace) return;
         lastHit = run.time;
       }
       E.hitCd[i] = GAME.player.hitInterval;

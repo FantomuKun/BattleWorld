@@ -28,6 +28,7 @@ export const GAME = {
     maxAlive: [0, 65, 80, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],  // [V]
     bossMaxAlive: 40,                                // [S] normal enemies while a boss lives
     startCount: 12,                                  // [S]
+    startDist: 4.5,                                  // [S] smallest distance to the player at the start of a tier
     // [S] Room to look around. Tier 1: limit of living enemies at the start, its growth per second, first second of each role.
     // First `graceUntil` seconds of a run: at least `grace` s between two contact hits. Every hit takes at least 5 % of the
     // maximum health [V], so 20 hits always kill, however weak the enemy is.

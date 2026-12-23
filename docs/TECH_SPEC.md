@@ -132,7 +132,7 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 - Hintergrund, HP-Balken, Damage Numbers, Übergang: Ansätze aus 11.3–11.5.
 
 ## 5. Simulation
-60 Hz fest mit Interpolation, Pause bei `document.hidden`. Grid-Zelle 1,2 m. Separation nach 11.6 (Kontaktring, 5 Iterationen über eine einmal je Schritt gebaute Paarliste) mit Radius je Typ. HP und Schaden in `Float64Array`. Zufall nur über `rng` (seedbar). Keine Allokation in `step` und `sync`.
+60 Hz fest mit Interpolation, Pause bei `document.hidden`. Grid-Zelle 1,2 m. Separation nach 11.6 (Kontaktring, 5 Iterationen über eine einmal je Schritt gebaute Paarliste) mit Radius je Typ. HP und Schaden in `Float64Array`. Zufall nur über `rng` (seedbar). Keine Allokation in `step` und `sync`. Das Menü ruft nach jeder Änderung der Ausrüstung im laufenden Run `game.gearChanged()` auf (Lebensanteil bleibt gleich, GDD 5.3).
 
 ## 6. Blender-Pipeline
 - Aufruf: `blender --background --python-exit-code 1 --python tools/blender/assets/<owner>/<id>.py`

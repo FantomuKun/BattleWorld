@@ -139,7 +139,7 @@ export function createAttacks(ctx) {
 
   function squadron(st, d, dt) {                              // staggered gliders crossing the whole screen
     if (!due(st, d.cooldown, dt)) return;
-    const reach = Math.hypot(run.view.halfW, run.view.halfH) + 1.5, c = combat.nearest(P.x, P.z, reach, 1);
+    const reach = Math.sqrt(run.view.halfW * run.view.halfW + run.view.halfH * run.view.halfH) + 1.5, c = combat.nearest(P.x, P.z, reach, 1);
     const e = combat.near[0], yaw = c ? Math.atan2(E.x[e] - P.x, E.z[e] - P.z) : rng() * TAU;
     const sx = Math.sin(yaw), sz = Math.cos(yaw), n = d.count + proj() - 1, v = d.speed * run.stats.projSpeed;
     for (let k = 0; k < n; k++) {
@@ -219,7 +219,7 @@ export function createAttacks(ctx) {
       if (due2(st, d.auraEvery, dt)) shape.sector(P.x, P.z, 0, st.r, Math.PI, d.index, d.pct * d.auraMul, 0);
       const X = run.enemyShots;                               // the plates stop boss projectiles
       for (let i = X.n - 1; i >= 0; i--) {
-        const dx = X.x[i] - P.x, dz = X.z[i] - P.z, dist = Math.hypot(dx, dz);
+        const dx = X.x[i] - P.x, dz = X.z[i] - P.z, dist = Math.sqrt(dx * dx + dz * dz);
         if (Math.abs(dist - d.plateDist * size()) > 0.35) continue;
         const step = TAU / d.plates, off = wrap(Math.atan2(dx, dz) - st.a), nearest = off - Math.round(off / step) * step;
         if (Math.abs(nearest) <= d.plateArc * RAD / 2) X.remove(i);
@@ -238,7 +238,7 @@ export function createAttacks(ctx) {
         const a = st.a + k * TAU / st.count, x = P.x + Math.sin(a) * st.r, z = P.z + Math.cos(a) * st.r;
         shape.touch(x, z, d.radius * size(), d.index, d.pct, iv, P.x, P.z);
         if (!shoot || !combat.nearest(x, z, d.shotRange * size(), 1)) continue;
-        const e = combat.near[0], dx = E.x[e] - x, dz = E.z[e] - z, l = Math.hypot(dx, dz) || 1;
+        const e = combat.near[0], dx = E.x[e] - x, dz = E.z[e] - z, l = Math.sqrt(dx * dx + dz * dz) || 1;
         fire(SHOT.basic, d.index, d.pct * d.shotMul, x, z, dx / l, dz / l, v, d.shotRadius * size(), d.shotRange * size() / v);
       }
     },

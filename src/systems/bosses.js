@@ -29,7 +29,7 @@ export function createBosses(ctx) {
     b.pattern = list[b.next % list.length]; b.next++;
     b.state = 'telegraph'; b.t = 0;
     let dx = p.x - E.x[i], dz = p.z - E.z[i];
-    const d = Math.hypot(dx, dz) || 1;
+    const d = Math.sqrt(dx * dx + dz * dz) || 1;
     dx /= d; dz /= d;
     if (b.pattern === 'ring') {                               // gap up to 70 degrees beside the player: reachable in time
       const a = Math.atan2(dx, dz) + rng.range(-1, 1) * 70 * RAD;
@@ -82,7 +82,7 @@ export function createBosses(ctx) {
     think(dt) {
       const i = b.index, p = run.player, half = GAME.arenaHalf - E.r[i];
       b.t += dt;
-      const dx = p.x - E.x[i], dz = p.z - E.z[i], d = Math.hypot(dx, dz) || 1;
+      const dx = p.x - E.x[i], dz = p.z - E.z[i], d = Math.sqrt(dx * dx + dz * dz) || 1;
       if (b.state === 'chase') {
         const off = Math.abs(dx) > run.view.halfW || Math.abs(dz) > run.view.halfH;
         const speed = TYPES[b.typeId].speed * run.enrage.speed * (off ? B.catchUp : 1);
@@ -106,12 +106,30 @@ export function createBosses(ctx) {
         if (b.t >= B.ring.time) { b.ringR = 0; finish(); }
       }
       E.x[i] = Math.max(-half, Math.min(half, E.x[i])); E.z[i] = Math.max(-half, Math.min(half, E.z[i]));
-      if (b.state !== 'attack' || b.pattern !== 'charge') this.pushOutOfPlayer(i, p);      // a charge runs over the player
+      if (b.state !== 'attack' || b.pattern !== 'charge') this.makeWay(i, p, half, dt);      // a charge runs over the player
       b.px = E.px[i]; b.pz = E.pz[i]; b.x = E.x[i]; b.z = E.z[i]; b.hp = E.hp[i]; b.yaw = E.yaw[i];
     },
-    pushOutOfPlayer(i, p) {                                   // the player disc is solid for the boss as well
-      const dx = E.x[i] - p.x, dz = E.z[i] - p.z, d = Math.hypot(dx, dz) || 1, min = keepOff(i);
-      if (d < min) { E.x[i] = p.x + dx / d * min; E.z[i] = p.z + dz / d * min; }
+    /**
+     * The player disc is solid for the boss as well: it gives way as fast as it walks or as the player pushes, never in a jump.
+     * At the border it slides along the wall. In a corner there may be no way out: then the two overlap for a while, which
+     * does not hurt more than touching (contact damage has its own clock).
+     */
+    makeWay(i, p, half, dt) {
+      let dx = E.x[i] - p.x, dz = E.z[i] - p.z, d = Math.sqrt(dx * dx + dz * dz);
+      const min = keepOff(i);
+      if (d >= min) return;
+      if (d < 1e-4) { dx = -p.x || 1; dz = -p.z; d = Math.sqrt(dx * dx + dz * dz); }                // exactly on top: towards the middle
+      const mx = p.x - p.px, mz = p.z - p.pz, max = Math.max(TYPES[b.typeId].speed * run.enrage.speed * dt, Math.sqrt(mx * mx + mz * mz));
+      const m = Math.min(min - Math.min(d, min), max);
+      let x = E.x[i] + dx / d * m, z = E.z[i] + dz / d * m;
+      const wallX = Math.abs(x) > half, wallZ = Math.abs(z) > half;
+      if (wallX !== wallZ) {                                  // the whole way goes along the wall
+        const across = wallX ? Math.sign(x) * half - p.x : Math.sign(z) * half - p.z, free = Math.sqrt(Math.max(0, min * min - across * across));
+        const side = wallX ? (Math.abs(dz) > 1e-3 ? Math.sign(dz) : p.z > 0 ? -1 : 1) : (Math.abs(dx) > 1e-3 ? Math.sign(dx) : p.x > 0 ? -1 : 1);
+        const go = side * Math.min(max, Math.max(0, free - Math.abs(wallX ? dz : dx)));
+        if (wallX) z = E.z[i] + go; else x = E.x[i] + go;
+      }
+      E.x[i] = Math.max(-half, Math.min(half, x)); E.z[i] = Math.max(-half, Math.min(half, z));
     },
 
     stepShots(dt) {

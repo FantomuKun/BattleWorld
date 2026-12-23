@@ -61,19 +61,20 @@ export function createDirector(ctx) {
       return i;
     },
 
-    /** Random point on a rectangle around the screen; out.x / out.z. */
-    edgePoint(out, margin) {
-      const w = run.view.halfW + margin, h = run.view.halfH + margin, p = run.player, lim = GAME.arenaHalf - 1;
-      for (let tries = 0; ; tries++) {
-        let u = rng() * (w + h) * 4;
-        let x, z;
-        if (u < 2 * w) { x = u - w; z = -h; }
-        else if ((u -= 2 * w) < 2 * h) { x = w; z = u - h; }
-        else if ((u -= 2 * h) < 2 * w) { x = u - w; z = h; }
-        else { x = -w; z = u - 2 * w - h; }
-        x += p.x; z += p.z;
-        if ((Math.abs(x) <= lim && Math.abs(z) <= lim) || tries === 7) { out.x = x; out.z = z; return; }   // not outside the arena
-      }
+    /**
+     * Random point for a body of radius r on a rectangle around the screen; out.x / out.z. Only the parts of the four sides that
+     * lie in the arena count, so every point is valid: not visible yet and not outside. In a corner two sides are left.
+     */
+    edgePoint(out, margin, r) {
+      const p = run.player, lim = GAME.arenaHalf - r, m = Math.max(margin, r);
+      const w = Math.min(run.view.halfW + m, lim), h = Math.min(run.view.halfH + m, lim);       // at least one side of each pair fits
+      const x0 = Math.max(-lim, p.x - w), x1 = Math.min(lim, p.x + w), z0 = Math.max(-lim, p.z - h), z1 = Math.min(lim, p.z + h);
+      const top = p.z - h >= -lim ? x1 - x0 : 0, bottom = p.z + h <= lim ? x1 - x0 : 0, left = p.x - w >= -lim ? z1 - z0 : 0, right = p.x + w <= lim ? z1 - z0 : 0;
+      let u = rng() * (top + bottom + left + right);
+      if (u < top) { out.x = x0 + u; out.z = p.z - h; return; }
+      if ((u -= top) < bottom) { out.x = x0 + u; out.z = p.z + h; return; }
+      if ((u -= bottom) < left) { out.x = p.x - w; out.z = z0 + u; return; }
+      out.x = right > 0 ? p.x + w : p.x - w; out.z = z0 + Math.min(u - (right > 0 ? left : 0), z1 - z0);
     },
 
     /** Tier 1 opens slowly, so that a new player has time to look around: limit of living enemies. */
@@ -88,11 +89,14 @@ export function createDirector(ctx) {
       return api.pickCurrent(prev && rng() < T.prevTierShare ? prev : cur).index;
     },
     spawnAtEdge() {
-      api.edgePoint(pt, rng.range(T.spawnMargin[0], T.spawnMargin[1]));
-      return api.spawn(api.pick(), pt.x, pt.z);
+      return api.spawnOutside(api.pick());
+    },
+    spawnOutside(type) {
+      api.edgePoint(pt, rng.range(T.spawnMargin[0], T.spawnMargin[1]), TYPES[type].radius);
+      return api.spawn(type, pt.x, pt.z);
     },
     recycle(i) {                                              // left far behind: come back at the edge
-      api.edgePoint(pt, T.spawnMargin[0]);
+      api.edgePoint(pt, T.spawnMargin[0], E.r[i]);
       E.x[i] = E.px[i] = pt.x; E.z[i] = E.pz[i] = pt.z; E.kx[i] = E.kz[i] = 0;
     },
 
@@ -109,13 +113,14 @@ export function createDirector(ctx) {
       for (let k = 0; k < count; k++) {
         if (visible) {
           const a = (k + rng() * 0.8) / T.startCount * Math.PI * 2;
-          const f = rng.range(0.75, 1.05), x = Math.sin(a) * run.view.halfW * f, z = Math.cos(a) * run.view.halfH * f;
-          const d = Math.hypot(x, z), s = d < 4.5 ? 4.5 / d : 1;      // never on top of the player
-          api.spawn(pickType(cur, rng).index, run.player.x + x * s, run.player.z + z * s);
-        } else {
-          api.edgePoint(pt, rng.range(T.spawnMargin[0], T.spawnMargin[1]));
-          api.spawn(api.pickCurrent(cur).index, pt.x, pt.z);
-        }
+          const f = rng.range(0.75, 1.05), t = pickType(cur, rng), p = run.player, lim = GAME.arenaHalf - t.radius;
+          let x = Math.sin(a) * run.view.halfW * f, z = Math.cos(a) * run.view.halfH * f;
+          const d = Math.hypot(x, z), s = d < T.startDist ? T.startDist / d : 1;      // never on top of the player
+          x *= s; z *= s;
+          if (Math.abs(p.x + x) > lim) x = -x;                        // beyond the border: same place on the other side
+          if (Math.abs(p.z + z) > lim) z = -z;
+          api.spawn(t.index, p.x + x, p.z + z);
+        } else api.spawnOutside(api.pickCurrent(cur).index);
       }
     },
 
@@ -131,7 +136,7 @@ export function createDirector(ctx) {
 
     spawnBoss() {
       const t = tierSet(run.tier, run.path).boss;
-      api.edgePoint(pt, 1);
+      api.edgePoint(pt, 1, t.radius);
       if (E.n === E.capacity) return;
       const i = api.spawn(t.index, pt.x, pt.z);
       ctx.bosses.begin(i, t);

@@ -27,6 +27,8 @@ export function createCombat(ctx) {
   let leechPool = 0;
 
   const { x: X, z: Z, r: R, hp: HP } = E;                  // the columns are never replaced
+  // Arguments of the two hottest calls: numbers handed to a big function would each become an object.
+  const Q = new Float64Array(3), D = new Float64Array(4);
   const api = {
     hits: new Int32Array(E.capacity),
     hits2: new Int32Array(E.capacity),               // second buffer for queries inside a hit loop
@@ -37,7 +39,9 @@ export function createCombat(ctx) {
     clearSlot(slot) { hitTime.fill(-1e9, slot * ATTACK_COUNT, (slot + 1) * ATTACK_COUNT); },
 
     /** All living enemies touching the circle. The boss has its own radius and is tested apart from the grid. */
-    query(x, z, r, out) {
+    query(x, z, r, out) { Q[0] = x; Q[1] = z; Q[2] = r; return api.search(out); },
+    search(out) {
+      const x = Q[0], z = Q[1], r = Q[2];
       const boss = run.boss ? run.boss.index : -1, { inv, start, items, mask, bits } = grid;
       let c = 0;
       const span = Math.ceil((r + MAX_RADIUS) * inv);
@@ -94,8 +98,10 @@ export function createCombat(ctx) {
     },
 
     /** Deals one hit. (kx, kz) = unit direction of the knockback, dist in metres. */
-    hit(i, pct, kx, kz, dist) {
-      if (E.hp[i] <= 0) return 0;
+    hit(i, pct, kx, kz, dist) { D[0] = pct; D[1] = kx; D[2] = kz; D[3] = dist; api.deal(i); },
+    deal(i) {
+      const pct = D[0], kx = D[1], kz = D[2], dist = D[3];
+      if (E.hp[i] <= 0) return;
       const s = run.stats;
       let amount = baseHit(s, pct), crit = false;
       if (s.crit > 0 && rng() < s.crit) {
@@ -112,7 +118,6 @@ export function createCombat(ctx) {
       hitEv.x = E.x[i]; hitEv.z = E.z[i]; hitEv.amount = amount; hitEv.crit = crit; hitEv.enemyIndex = i;
       bus.emit('hit', hitEv);
       if (E.hp[i] <= 0) api.kill(i);
-      return amount;
     },
 
     /** Marks as dead (hp <= 0). The slot is freed by sweep() at the end of the step, so indices stay valid. */

@@ -26,21 +26,22 @@ export function createShots(ctx) {
 
   /** Points a bouncing ball at the nearest enemy it did not hit recently. */
   function bounceOn(i) {
+    const X = S.x[i], Z = S.z[i];
     let best = -1, bd = S.range[i];
     for (let e = 0; e < E.n; e++) {
       if (E.hp[e] <= 0 || known(i, E.id[e])) continue;
-      const d = Math.hypot(E.x[e] - S.x[i], E.z[e] - S.z[i]) - E.r[e];
+      const d = Math.sqrt((E.x[e] - X) ** 2 + (E.z[e] - Z) ** 2) - E.r[e];
       if (d < bd) { bd = d; best = e; }
     }
     if (best < 0) return false;
-    const dx = E.x[best] - S.x[i], dz = E.z[best] - S.z[i], d = Math.hypot(dx, dz) || 1, v = Math.hypot(S.vx[i], S.vz[i]);
+    const dx = E.x[best] - S.x[i], dz = E.z[best] - S.z[i], d = Math.sqrt(dx * dx + dz * dz) || 1, v = Math.sqrt(S.vx[i] * S.vx[i] + S.vz[i] * S.vz[i]);
     S.vx[i] = dx / d * v; S.vz[i] = dz / d * v;
     S.life[i] = (S.range[i] + 2) / v;
     return true;
   }
 
   function pass(i) {                                   // clones and gliders: go through everything
-    const def = DEFS[S.atk[i]], c = combat.query(S.x[i], S.z[i], S.r[i], combat.hits), v = Math.hypot(S.vx[i], S.vz[i]) || 1;
+    const def = DEFS[S.atk[i]], c = combat.query(S.x[i], S.z[i], S.r[i], combat.hits), v = Math.sqrt(S.vx[i] * S.vx[i] + S.vz[i] * S.vz[i]) || 1;
     for (let q = 0; q < c; q++) {
       const e = combat.hits[q];
       if (combat.ready(e, S.atk[i], def.interval)) combat.hit(e, S.pct[i], S.vx[i] / v, S.vz[i] / v, S.kb[i]);
@@ -48,7 +49,7 @@ export function createShots(ctx) {
   }
 
   function strike(i) {                                 // returns true when the shot is used up
-    const c = combat.query(S.x[i], S.z[i], S.r[i], combat.hits), v = Math.hypot(S.vx[i], S.vz[i]) || 1;
+    const c = combat.query(S.x[i], S.z[i], S.r[i], combat.hits), v = Math.sqrt(S.vx[i] * S.vx[i] + S.vz[i] * S.vz[i]) || 1;
     for (let q = 0; q < c; q++) {
       const e = combat.hits[q], id = E.id[e];
       if (E.hp[e] <= 0 || known(i, id)) continue;
@@ -60,7 +61,7 @@ export function createShots(ctx) {
         for (let k = 0; k < n; k++) {
           const o = combat.hits2[k];
           if (o === e) continue;
-          const dx = E.x[o] - S.x[i], dz = E.z[o] - S.z[i], d = Math.hypot(dx, dz) || 1;
+          const dx = E.x[o] - S.x[i], dz = E.z[o] - S.z[i], d = Math.sqrt(dx * dx + dz * dz) || 1;
           combat.hit(o, S.pct[i], dx / d, dz / d, 0.5);
         }
         ctx.fx(S.atk[i], S.x[i], S.z[i], ux, uz, R, Math.PI * 2, 0.25);
@@ -102,7 +103,7 @@ export function createShots(ctx) {
     const c = combat.nearest(S.x[i], S.z[i], NEF.range * run.stats.size, 1);
     if (!c) { S.fireT[i] = 0.05; return; }
     S.fireT[i] = NEF.fireEvery;
-    const e = combat.near[0], dx = E.x[e] - S.x[i], dz = E.z[e] - S.z[i], d = Math.hypot(dx, dz) || 1;
+    const e = combat.near[0], dx = E.x[e] - S.x[i], dz = E.z[e] - S.z[i], d = Math.sqrt(dx * dx + dz * dz) || 1;
     const speed = NEF.shotSpeed * run.stats.projSpeed;
     const b = fire(SHOT.bounce, NEF.index, NEF.pct * NEF.shotMul, S.x[i], S.z[i], dx / d, dz / d, speed, 0.15 * run.stats.size, NEF.range * run.stats.size / speed + 0.2);
     if (b >= 0) { S.bounces[b] = NEF.bounces; S.range[b] = NEF.range * run.stats.size; }

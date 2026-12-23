@@ -56,6 +56,7 @@ export function createGame({ meta, bus, rng, deps = progression }) {
   const D = GAME.player.dash;
   const tierEv = { tier: 1, formChanged: false }, choiceEv = { source: 'tier' };
   let dashQueued = false, pendingChests = 0, knownMaxHp = 0;
+  const worn = { hp: 0, max: 0, now: -1 };                    // health before the first change of gear, see gearChanged
 
   ctx.onKill = (i, isBoss) => {
     deps.xp.addKill(run, meta, run.enemies.type[i], isBoss, bus);
@@ -102,16 +103,17 @@ export function createGame({ meta, bus, rng, deps = progression }) {
     run.tierDone = false;
     director.startTier(from + 1, true);
     run.shots.clear(); run.enemyShots.clear(); attacks.reset();
-    run.freezeT = 0;
+    run.freezeT = run.holdT = 0;                              // frost and hold belong to the tier they were used in
     transition.start(from, tierEv.formChanged);
     run.phase = 'transition';
     bus.emit('tierUp', tierEv);
   }
 
   function endOfStep() {
+    // Player and last boss fall in the same step: that is a win. In every other tier death counts (GDD 5.3).
+    if (run.tierDone && run.tier >= GAME.lastTier) { finish('victory'); return; }
     if (run.player.hp <= 0) { finish('over'); return; }
     if (run.tierDone) {
-      if (run.tier >= GAME.lastTier) { finish('victory'); return; }
       if (!openChoice('tier')) nextTier();
       return;
     }
@@ -123,7 +125,7 @@ export function createGame({ meta, bus, rng, deps = progression }) {
     p.px = p.x; p.pz = p.z;
     if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
     if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
-    const len = Math.hypot(input.x, input.z), k = len > 1 ? 1 / len : 1;
+    const len = Math.sqrt(input.x * input.x + input.z * input.z), k = len > 1 ? 1 / len : 1;
     if (len > 0.01) { p.dirX = input.x / len; p.dirZ = input.z / len; }
     if ((dashQueued || input.dash) && run.dashReady && p.dashCd <= 0 && p.dashT <= 0) {
       p.dashT = D.time; p.dashCd = D.cooldown; p.invuln = Math.max(p.invuln, D.invuln);
@@ -152,12 +154,12 @@ export function createGame({ meta, bus, rng, deps = progression }) {
       run.freezeT = run.holdT = 0; run.choice = null; run.attacks.length = 0;
       pendingChests = 0; dashQueued = false;
       run.shots.clear(); run.enemyShots.clear();
-      transition.stop(); combat.reset(); attacks.reset(); director.resetIds();
+      transition.stop(); combat.reset(); horde.reset(); attacks.reset(); director.resetIds();
       Object.assign(run.charges, meta.startCharges());
       run.dashReady = !!meta.hasDash();
       deps.initRun(run, meta, attackId);                      // fills stats, level, pickups, cards
       run.statsDirty = false;
-      p.hp = knownMaxHp = run.stats.maxHp;
+      p.hp = knownMaxHp = run.stats.maxHp; worn.now = -1;
       director.startTier(1, false);
       run.phase = 'playing';
       bus.emit('runStart', null);
@@ -222,6 +224,16 @@ export function createGame({ meta, bus, rng, deps = progression }) {
       return true;
     },
     requestDash() { dashQueued = true; },
+    /** Call after every change of gear in the menu during a run: the share of health stays the same, in both directions. */
+    gearChanged() {
+      if (run.phase === 'idle' || run.phase === 'over' || run.phase === 'victory') return;
+      const p = run.player;
+      if (p.hp !== worn.now) { worn.hp = p.hp; worn.max = knownMaxHp; }        // first change since the health moved
+      deps.computeStats(run, meta); run.statsDirty = false;
+      const max = knownMaxHp = run.stats.maxHp;
+      // always from the first value, so that nothing adds up over many changes, and the old gear gives exactly the old health
+      p.hp = worn.now = max === worn.max ? worn.hp : Math.min(max, worn.hp / worn.max * max);
+    },
     abandon() {
       if (run.phase === 'idle' || run.phase === 'over' || run.phase === 'victory') return;
       run.paused = false;
