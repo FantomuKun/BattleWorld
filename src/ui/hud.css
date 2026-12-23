@@ -33,7 +33,7 @@
 .dash-bar { position: absolute; width: calc(var(--u) * 137); height: calc(var(--u) * 30); border-radius: 4px; overflow: hidden; background: rgb(60 60 60 / .85); display: grid; place-items: center; font-size: max(9px, calc(var(--u) * 17)); line-height: 1; }
 .dash-bar > i { opacity: .75; } .dash-bar.ready > i { opacity: 1; }
 .dash-bar span { position: relative; }
-.radar { position: absolute; will-change: transform; }
+.radar { position: absolute; will-change: transform; } .radar, .radar-tag { transition: transform .12s linear; }
 .radar .pointer { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; stroke: var(--ink); stroke-width: 3px; paint-order: stroke; overflow: visible; }
 .radar-tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 2px; font-size: 12px; line-height: 1; }
 .radar-tag .icon { width: 16px; height: 16px; padding: 1px; border-radius: 50%; background: var(--ink); }
@@ -52,7 +52,7 @@
 @keyframes hit { 0% { box-shadow: 0 0 0 4px #FFF; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .xp-bar { height: 4px; } .xp-bar > i { background: #FFF; }
 .wallet { justify-content: space-around; font-size: max(14px, calc(var(--u) * 26)); line-height: 1.1; }
-.hud .stats { text-align: center; font-size: max(11.5px, calc(var(--u) * 23)); line-height: 1.15; white-space: pre; }
+.hud .stats { text-align: center; font-size: max(11.5px, calc(var(--u) * 23)); line-height: 1.15; }
 
 /* landscape: the panels leave the middle free */
 @media (min-aspect-ratio: 1/1) {

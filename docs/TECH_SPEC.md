@@ -126,7 +126,7 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 
 ## 4. Rendering
 - Orthografische Kamera, 75° Neigung, `NoToneMapping`, Pixel-Ratio-Cap 1,5, `ShaderMaterial` aus 11.1 (Rim Shade, `uShade` 0,5; heller Rand ab T17).
-- Transparenz und `renderOrder` nach der Tabelle in 11.2. `FrontSide`, `depthWrite:false`, Kerne opak.
+- Transparenz und `renderOrder` nach der Tabelle in 11.2. `FrontSide`, `depthWrite:false`, Kerne opak. Deckkraft der `shell`: 0,45 bei Pickups und Props, 0,55 bei Gegnern und Bossen.
 - Ein `InstancedMesh` je Gegnertyp und Objekt (`body`, `shell`), Kapazität 500, `frustumCulled=false`, `aFlash` als Instanz-Attribut. Nur aktive Typen in der Szene.
 - Animation im Vertex-Shader (Wobble, Puls, Rotation). **Kein Skinning in v1**, auch nicht bei Spieler und Bossen.
 - Hintergrund, HP-Balken, Damage Numbers, Übergang: Ansätze aus 11.3–11.5.

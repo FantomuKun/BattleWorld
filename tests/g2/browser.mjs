@@ -42,8 +42,8 @@ function playwright() {
   }
 }
 
-/** game: the real game page (else the G2 test pages); build: true = always the built version; launch: browser flags. */
-export async function start({ game = false, build = false, dev = false, flags = [] } = {}) {
+/** game: the real game page (else the G2 test pages); build: true = always the built version; hook: a build that keeps window.__test; flags: browser flags. */
+export async function start({ game = false, build = false, dev = false, hook = false, flags = [] } = {}) {
   const args = parse(process.argv.slice(2)), built = build || args.build;
   if (dev && args.build) fail('this check needs the dev server (window.__test), --build is not possible.');
   const { chromium } = playwright(), out = args.out ? path.resolve(args.out) : mkdtempSync(path.join(tmpdir(), 'g2-pictures-'));
@@ -54,6 +54,7 @@ export async function start({ game = false, build = false, dev = false, flags = 
     const vite = await import('vite'), common = { root, configFile: path.join(root, game ? 'vite.config.js' : 'dev/g2/vite.config.js'), logLevel: 'error' }, address = { port: args.port, strictPort: true };
     try {
       if (built) {
+        if (hook) process.env.NODE_ENV = 'development';     // import.meta.env.DEV stays true, everything else is bundled as in production
         dist = mkdtempSync(path.join(tmpdir(), 'g2-dist-')); process.on('exit', () => rmSync(dist, { recursive: true, force: true }));
         await vite.build({ ...common, build: { outDir: dist, emptyOutDir: true, chunkSizeWarningLimit: 2000 } });
         server = await vite.preview({ ...common, build: { outDir: dist }, preview: address });

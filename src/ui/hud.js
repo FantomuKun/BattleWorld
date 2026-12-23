@@ -5,7 +5,8 @@ import { PICKUP, ORB_STATS } from '../progression/loot.js';
 import { ENEMIES, enemyLevel, enemyHp, enemyDmg, tierEnemies } from '../progression/enemyInfo.js';
 import { getItem } from '../progression/meta.js';
 import { assets } from '../engine/assets.js';
-import { renderPortraits } from './portraits.js';
+import { createPortraits } from './portraits.js';
+import { spread, TAG } from './radar.js';
 import { h, icon, attackIcon, textCell, barCell, flagCell, hiddenCell } from './dom.js';
 import { compact, clock, decimal } from './format.js';
 import { T, STAT, ENEMY, ATTACK, itemName, bonus } from './strings.js';
@@ -56,11 +57,11 @@ export function createHud(root, game, bus, meta, { onPause }) {
   const dashButton = h('button.round.dash-button', { 'aria-label': T.dashHint, title: T.dashHint, onpointerdown: (e) => { e.preventDefault(); game.requestDash(); } }, icon('ui-dash'));
   const tierBar = h('div.bar.tier-bar', { role: 'group', 'aria-label': T.tierProgress }, el.fillTier);
   const hpBar = h('div.bar.hp-bar', { role: 'group', 'aria-label': T.playerHp }, el.fillHp, el.hp);
-  const slots = createSlots(), orbs = createOrbRow(), portraits = renderPortraits(assets);     // the models are loaded before the interface is built
+  const slots = createSlots(), orbs = createOrbRow(), portraits = createPortraits(assets);     // the models are loaded before the interface is built
   const dashBar = h('div.dash-bar', null, el.fillDash, h('span', null, T.dash));
   const arrows = Array.from({ length: RADAR }, () => {
     const pointer = icon('ui-arrow', 'pointer'), stat = icon('stat-dmg'), dist = h('span'), tag = h('div.radar-tag', null, stat, dist), box = h('div.radar', { hidden: true }, pointer, tag);
-    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}\u00a0m`), hide: hiddenCell(box), ref: -1, angle: -999, radius: 0 };
+    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}\u00a0m`), hide: hiddenCell(box), ref: -1, angle: -999, place: -999 };
   });
 
   const hud = h('div.hud', { hidden: true },
@@ -87,17 +88,18 @@ export function createHud(root, game, bus, meta, { onPause }) {
     gain: textCell(el.gain, (n) => (n > 0 ? T.levelGain(compact(n)) : '')), hidden: hiddenCell(hud),
   };
   const shown = { tier: -1, path: undefined, boss: null, hpNow: -1, hpMax: -1, atk: -1, hp: -1, def: -1, lck: -1 };
-  let gained = 0, gainUntil = 0, ppm = 0, viewW = 0, viewHalf = 0, freezeSeen = false, holdSeen = false;
+  let gained = 0, gainUntil = 0, ppm = 0, viewW = 0, viewHalf = 0, viewH = 0, freezeSeen = false, holdSeen = false;
 
   function showFoes(open) { foesBox.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); }
   showFoes(innerHeight >= 700);
 
   const foeRow = (e) => {
     const boss = e.role === 'boss';
-    return h(`li.foe${boss ? '.boss' : ''}`, null, h('span.figure', null, portraits.get(e.id) ?? null, icon(`role-${e.role}`, portraits.has(e.id) ? 'role' : '')),
+    return h(`li.foe${boss ? '.boss' : ''}`, null, h('span.figure', null, portraits.get(e.id) ?? null, icon(`role-${e.role}`, portraits.get(e.id) ? 'role' : '')),
       h('div', null, h('strong', null, boss ? `${T.bossTag} ${ENEMY[e.id]}` : `${T.level(compact(enemyLevel(e)))} ${ENEMY[e.id]}`),
         h('small', null, T.foeStats(enemyHp(e), enemyDmg(e)))));
   };
+  portraits.ready.then((ok) => { if (!ok) shown.tier = -1; });      // no pictures: build the rows again with role icons
   function syncFoes(run) {
     const boss = run.boss !== null;
     if (run.tier === shown.tier && run.path === shown.path && boss === shown.boss) return;
@@ -108,26 +110,36 @@ export function createHud(root, game, bus, meta, { onPause }) {
     el.foesB.replaceChildren(...before.map(foeRow)); el.foesB.hidden = before.length === 0;
   }
 
+  // The pointer turns to the true direction, its place on the ring makes room for the neighbours.
   // The tilt of 75 degrees squeezes the vertical axis by sin(75) = 0.966 (TECH_SPEC 3.3a, 9).
+  const radar = { angle: new Float64Array(RADAR), place: new Float64Array(RADAR), order: new Int32Array(RADAR), n: 0, rx: 0, ry: 0 };
   function syncRadar(run) {
-    const p = run.pickups, px = run.player.x, pz = run.player.z, radius = Math.min(Math.max(RADAR_M * ppm, 100), viewHalf - 34);
-    let n = 0;
+    const p = run.pickups, px = run.player.x, pz = run.player.z, R = radar;
+    const ring = Math.min(Math.max(RADAR_M * ppm, 100), viewHalf - 34), ry = Math.min(ring, viewH / 2 - 125), rx = ring + 2 * (ring - ry);     // above the slots on low screens, wider there instead
+    let n = 0, changed = false;
+    if (rx !== R.rx || ry !== R.ry) { R.rx = rx; R.ry = ry; changed = true; for (let k = 0; k < RADAR; k++) arrows[k].place = -999; }
     for (let i = 0; p && i < p.n && n < RADAR; i++) {
       if (p.kind[i] !== PICKUP.orbBig) continue;
       const dx = p.x[i] - px, dz = p.z[i] - pz, d = Math.hypot(dx, dz);
       if (d < RADAR_NEAR) continue;
-      const a = arrows[n++], angle = Math.round(Math.atan2(dx, -dz * 0.966) * 57.2958 / 2) * 2;
+      const a = arrows[n], angle = Math.round(Math.atan2(dx, -dz * 0.966) * 57.2958 / 2) / 28.6479;     // steps of 2 degrees
       a.hide(false); a.dist(Math.round(d));
       if (a.ref !== p.ref[i]) { a.ref = p.ref[i]; a.stat.show(`stat-${ORB_STATS[a.ref]}`); }
-      if (a.angle !== angle || a.radius !== radius) {
-        a.angle = angle; a.radius = radius;
-        const r = angle / 57.2958, x = Math.sin(r), y = -Math.cos(r), ry = Math.min(radius, innerHeight / 2 - 125);     // above the slots on low screens
-        a.box.style.transform = `translate(${(x * radius).toFixed(1)}px, ${(y * ry).toFixed(1)}px)`;
-        a.pointer.style.transform = `rotate(${angle}deg)`;
-        a.tag.style.transform = `translate(-50%, -50%) translate(${(-x * 30).toFixed(1)}px, ${(-y * 22).toFixed(1)}px)`;
-      }
+      if (R.angle[n] !== angle) { R.angle[n] = angle; changed = true; }
+      n++;
     }
-    for (; n < RADAR; n++) arrows[n].hide(true);
+    for (let k = n; k < RADAR; k++) arrows[k].hide(true);
+    if (!changed && n === R.n) return;
+    R.n = n;
+    spread(n, R.angle, R.order, R.place, rx, ry);
+    for (let k = 0; k < n; k++) {
+      const a = arrows[k], place = R.place[k], x = Math.sin(place), y = -Math.cos(place);
+      if (a.angle !== R.angle[k]) { a.angle = R.angle[k]; a.pointer.style.transform = `rotate(${(a.angle * 57.2958).toFixed(0)}deg)`; }
+      if (a.place === place) continue;
+      a.place = place;
+      a.box.style.transform = `translate(${(x * rx).toFixed(1)}px, ${(y * ry).toFixed(1)}px)`;
+      a.tag.style.transform = `translate(-50%, -50%) translate(${(-x * TAG.inX).toFixed(1)}px, ${(-y * TAG.inY).toFixed(1)}px)`;
+    }
   }
 
   function toast(text) {
@@ -148,7 +160,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
   ];
 
   function resize(run) {
-    viewW = run.view.halfW; ppm = innerWidth / 2 / viewW; viewHalf = Math.min(innerWidth, innerHeight) / 2;
+    viewW = run.view.halfW; ppm = innerWidth / 2 / viewW; viewHalf = Math.min(innerWidth, innerHeight) / 2; viewH = innerHeight;
     dashBar.style.transform = `translate(-50%, ${(1.31 * ppm).toFixed(1)}px)`;
   }
   function onResize() { ppm = 0; }                       // measured again in the next sync
@@ -180,7 +192,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
       set.matter(Math.floor(meta.data.matter + (run.committed ? 0 : run.matter))); set.endergy(Math.floor(meta.data.endergy + (run.committed ? 0 : run.endergyEarned)));
       if (s.atk !== shown.atk || s.hp !== shown.hp || s.def !== shown.def || s.lck !== shown.lck) {
         shown.atk = s.atk; shown.hp = s.hp; shown.def = s.def; shown.lck = s.lck;
-        el.stats.textContent = `${STAT.atk} ${compact(s.atk)}   ${STAT.hp} ${compact(s.hp)}   ${STAT.def} ${compact(s.def)}   ${STAT.lck} ${compact(s.lck)}`;
+        el.stats.textContent = `${STAT.atk} ${compact(s.atk)}\u00a0\u00a0 ${STAT.hp} ${compact(s.hp)}\u00a0\u00a0 ${STAT.def} ${compact(s.def)}\u00a0\u00a0 ${STAT.lck} ${compact(s.lck)}`;
       }
 
       set.dashHide(!run.dashReady); set.dashBtn(!run.dashReady);

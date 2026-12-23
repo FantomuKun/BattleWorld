@@ -25,9 +25,12 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
   await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; window.contexts = new Set(); HTMLCanvasElement.prototype.getContext = function (type, ...rest) { const c = get.call(this, type, ...rest); if (c && /webgl/.test(type)) window.contexts.add(c); return c; }; });
   await page.goto(`${url}/?seed=5`); await page.waitForFunction(() => window.__test, null, { timeout: 60000 });
   const r = await page.evaluate(async () => {
-    const T = window.__test, { run, assets } = T, live = () => [...contexts].filter((c) => !c.isContextLost()).length, made = contexts.size, open = live(), out = { made, open };
-    const { renderPortraits } = await import('/src/ui/portraits.js'), g = assets.get('enemy_quark').body, listeners = () => Object.values(g._listeners ?? {}).reduce((n, l) => n + l.length, 0), before = listeners();
-    let t = performance.now(); const pictures = renderPortraits(assets); out.drawMs = Math.round(performance.now() - t); out.pictures = pictures.size; out.listeners = listeners() - before; out.openAfter = live();
+    const T = window.__test, { run, assets } = T; while (contexts.size < 2 || ![...contexts].some((c) => c.isContextLost())) await new Promise((r) => setTimeout(r, 20));      // the pictures are drawn after the start
+    const live = () => [...contexts].filter((c) => !c.isContextLost()).length, made = contexts.size, open = live(), out = { made, open };
+    const { createPortraits } = await import('/src/ui/portraits.js'), g = assets.get('enemy_quark').body, listeners = () => Object.values(g._listeners ?? {}).reduce((n, l) => n + l.length, 0), before = listeners();
+    let t = performance.now(); const wait = window.setTimeout, steps = []; window.setTimeout = (f, ms) => wait(() => { const a = performance.now(); f(); steps.push(performance.now() - a); }, ms);
+    const IDS = [...new Set((await import('/src/progression/enemyInfo.js')).ENEMIES.map((e) => e.id))]; t = performance.now(); const drawn = createPortraits(assets); out.syncMs = +(performance.now() - t).toFixed(1); out.ok = await drawn.ready; window.setTimeout = wait; const pictures = new Map(IDS.map((id) => [id, drawn.get(id)]));
+    out.steps = steps.length; out.stepMs = Math.round(Math.max(...steps)); out.pictures = pictures.size; out.listeners = listeners() - before; out.openAfter = live();
     out.empty = [...pictures].filter(([, c]) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++; return n < c.width * c.height * 0.05; }).map(([id]) => id);
     T.god = true; T.loop.stop(); out.tier = 0;
     const round = () => { T.start('Orbit'); T.advance(0.5); for (let tier = 1; tier <= 20; tier++) { T.toTier(tier, tier % 2 ? 'sea' : 'land'); t = performance.now(); T.ui.sync(run, 1); out.tier = Math.max(out.tier, performance.now() - t); if (document.querySelectorAll('.foes .portrait').length !== document.querySelectorAll('.foe').length) out.lacking = tier; T.advance(0.1); } T.game.abandon(); };
@@ -52,7 +55,25 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
   });
   console.log(JSON.stringify(r)); await page.close();
   assert.deepEqual(r.wrongRows, [], 'list = game'); assert.equal(r.rows, 94, 'every enemy was listed');
+  assert.ok(r.ok); assert.ok(r.syncMs < 20, `${r.syncMs} ms before the first step`); assert.ok(r.steps > 3 && r.stepMs < 120, `${r.steps} steps, longest ${r.stepMs} ms`);
   assert.equal(r.made, 2); assert.equal(r.open, 1, 'only the game keeps a context'); assert.equal(r.openAfter, 1); assert.equal(r.listeners, 0, 'models keep no reference to the old renderer'); assert.deepEqual(r.empty, []); assert.equal(r.lacking, undefined, 'every row has a picture');
   assert.ok(Object.values(r.grown).every((v) => v <= 0), JSON.stringify(r.grown)); assert.ok(r.heapMB < 1, `${r.heapMB} MB`); assert.ok(r.tier < 16, `tier change ${r.tier} ms`);
+}
+{ // arrows to the big orbs: labels never cover each other, the pointers keep the true direction
+  for (const [width, height] of [[390, 844], [320, 568], [844, 390], [1440, 900]]) {
+    const page = await browser.newPage({ viewport: { width, height } }); page.on('pageerror', (e) => log.push(e.stack)); await page.goto(`${url}/?seed=5`); await page.waitForFunction(() => window.__test, null, { timeout: 60000 });
+    for (const dirs of [[0, 0.05, 0.1], [1.5, 1.55, 1.6, 1.6], [3.1, 3.2, -3.1, 3.0, 3.14], [-0.8, -0.7, -0.75, -0.72, -0.78, -0.71, -0.74, -0.76, -0.73], [0.2, 2, -2]]) {
+      await page.evaluate((list) => { const T = __test, { run } = T; T.loop.stop(); T.start('Orbit'); const P = run.pickups; P.clear(); list.forEach((a, s) => { const i = P.add(); P.x[i] = P.px[i] = run.player.x + Math.sin(a) * 105; P.z[i] = P.pz[i] = run.player.z - Math.cos(a) * 105; P.kind[i] = 7; P.ref[i] = s; P.age[i] = 1; }); T.ui.sync(run, 1); }, dirs); await page.waitForTimeout(250);
+      const r = await page.evaluate(() => { const tags = [...document.querySelectorAll('.radar:not([hidden]) .radar-tag')].map((e) => e.getBoundingClientRect()), hit = []; tags.forEach((a, i) => tags.forEach((b, j) => { if (j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) hit.push([i, j]); })); return { n: tags.length, hit, outside: tags.filter((t) => t.left < 0 || t.right > innerWidth || t.top < 0 || t.bottom > innerHeight).length, turn: [...document.querySelectorAll('.radar:not([hidden]) .pointer')].map((e) => +/-?\d+/.exec(e.style.transform)[0]) }; });
+      assert.equal(r.n, dirs.length); assert.deepEqual(r.hit, [], `${width}x${height} ${dirs}`); assert.equal(r.outside, 0); dirs.forEach((a, i) => { const d = Math.abs(((r.turn[i] - a * 57.3 + 540) % 360) - 180); assert.ok(d < 3.5, `pointer ${r.turn[i]} for ${a * 57.3}`); });
+    }
+    await page.close();
+  }
+}
+{ // no second context: role icons instead of pictures, one warning, the game goes on
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } }), warnings = []; page.on('console', (m) => { if (m.type() === 'warning' && /Gegnerbilder/.test(m.text())) warnings.push(m.text()); }); page.on('pageerror', (e) => log.push(e.stack));
+  await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; let n = 0; HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return /webgl/.test(type) && ++n > 1 ? null : get.call(this, type, ...rest); }; });
+  await page.goto(`${url}/?seed=5`); await page.waitForFunction(() => window.__test, null, { timeout: 60000 }); await page.evaluate(() => __test.start('Orbit')); await page.waitForTimeout(800);
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.foe').length > 0, document.querySelectorAll('.foes .portrait').length, document.querySelectorAll('.foe .figure .icon.role').length, __test.run.phase]), [true, 0, 0, 'playing']); assert.equal(warnings.length, 1); await page.close();
 }
 await stop(); assert.deepEqual(log, []); console.log('real game ok');
