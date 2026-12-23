@@ -343,6 +343,79 @@ def mini_soldier(k, coat='D', helmet='LW', pack='M'):
     k.box(0.14, -0.24, 0.09, 0.4, 0.24, 0.32, 'K', 'K')
 
 
+# -- space: our own families. "Void" = open forks and crescents around a bright core, "Fortress" = hexagonal bastions --
+def star_fighter(k, body='L', wing='D', edge='W', glow='W', detail=True):
+    """Needle hull between forward-swept wings, one large engine."""
+    k.pair([(0.05, 0.16), (0.36, -0.2), (0.42, -0.3), (0.41, -0.06), (0.12, 0.36), (0.05, 0.36)], 0.08, wing, 'K', 0.05)
+    if detail: k.pair([(0.35, -0.19), (0.42, -0.3), (0.41, -0.06), (0.35, 0.03)], 0.12, edge, 'L', 0.025)
+    k.hull([(0, -0.5, 0.12), (0.075, -0.12, 0.06), (-0.075, -0.12, 0.06), (0.1, 0.34, 0.06), (-0.1, 0.34, 0.06), (0.05, -0.05, 0.22), (-0.05, -0.05, 0.22), (0.065, 0.32, 0.22), (-0.065, 0.32, 0.22)], lambda c, n: body if n.z > 0.25 else 'D')
+    k.prism([(0, -0.24), (0.035, -0.12), (0, 0.04), (-0.035, -0.12)], 0.17, 0.25, 'K', 'K', cap=False)
+    k.prism(ngon(5, 0.09, 90), 0.08, 0.24, glow, 'K', loc=(0, 0.38, 0), cap=False)
+
+
+def void_fork(k, body='D', edge='W', core='W'):
+    """Two long prongs reaching forward around a core: the cruiser of the void family."""
+    k.pair([(0.05, 0.12), (0.075, -0.22), (0.12, -0.5), (0.2, -0.12), (0.185, 0.2), (0.09, 0.42), (0.0, 0.3)], 0.04, body, 'K', 0.1)
+    k.pair([(0.15, -0.35), (0.2, -0.12), (0.185, 0.2), (0.09, 0.42), (0.14, 0.18), (0.155, -0.1)], 0.13, edge, edge, 0.03)
+    k.ball((0, 0.02, 0.1), 0.072, core, 6, (-10, 35, 90), cap=False)
+
+
+def void_crescent(k, body='D', edge='W', core='W', seg=5, horn=0.5):
+    """Broad crescent, horns forward, core in the opening: the heavy line of the void family."""
+    out = [polar(0.5, a) for a in [-52 + 142 * i / seg for i in range(seg + 1)]]
+    inn = [polar(0.31, a) + Vector((0, -0.05, 0)) for a in [90 - 128 * i / seg for i in range(seg)]]
+    o = [(p.x, p.y) for p in out + inn]
+    k.pair(o, 0.0, edge, 'L', 0.12)
+    c = [(x * 0.93, y * 0.93 + (0.012 if y > 0 else 0)) for x, y in o[:seg + 1]] + [(x * 1.12, y * 1.12 + 0.02) for x, y in o[seg + 1:]]
+    k.pair(c, 0.1, body, 'K', 0.08)
+    if seg > 3: k.ball((0, 0.02, 0.08), 0.15, ('K' if core != 'K' else 'W') + core, 10, (-10, 30, 90), cap=False)
+    else: k.ball((0, 0.02, 0.08), 0.15, core, 6, (0, 90), cap=False)
+
+
+def fortress(k, wall='L', roof='D', keep='W', towers=6, seg=6):
+    """Hexagonal bastion with corner towers and a gate prow in front."""
+    k.prism(ngon(6, 0.4), 0, 0.2, roof, 'K', bevel=0.07, bz=0.03, edge=wall, cap=False)
+    for i in range(6):
+        p = polar(0.38, -60 + 60 * i - 30)
+        if i != 0: k.prism(ngon(seg, 0.115), 0, 0.3, wall, 'K', loc=(p.x, p.y, 0), cap=False)
+    k.prism([(-0.13, -0.3), (-0.09, -0.52), (0.09, -0.52), (0.13, -0.3)], 0, 0.26, wall, 'K', cap=False)
+    k.prism(ngon(6, 0.17, 0), 0.2, 0.38, keep, 'K', cap=False)
+
+
+def blot(k, c, R, lon, lat, outline, col, thick=0.02, side=None):
+    """Patch on a sphere: star-shaped outline in metres on the tangent plane (x = east, y = north), bent to the surface."""
+    c = Vector(c); d = polar(math.cos(rad(lat)), lon, math.sin(rad(lat)))
+    e = Vector((-math.sin(rad(lon)), math.cos(rad(lon)), 0)); n = d.cross(e)
+    P = lambda x, y, r: c + (d * R + e * x + n * y).normalized() * r
+    m = len(outline)
+    pts = [P(0, 0, R + thick)] + [P(x / 2, y / 2, R + thick) for x, y in outline] + [P(x, y, R + thick) for x, y in outline] + [P(x, y, R - 0.03) for x, y in outline]
+    faces, fc = [], []
+    for i in range(m):
+        j = (i + 1) % m
+        faces += [(0, 1 + i, 1 + j), (1 + i, 1 + m + i, 1 + m + j, 1 + j), (1 + m + i, 1 + 2 * m + i, 1 + 2 * m + j, 1 + m + j)]; fc += [col, col, side or col]
+    vs = k._emit('body', pts, faces, fc, True, True)
+    f = vs[0].link_faces[0]
+    if f.normal.dot(d) < 0: bmesh.ops.reverse_faces(k.bm['body'], faces=list({f for v in vs for f in v.link_faces}))
+
+
+def crater(k, c, R, lon, lat, r, rim='L', floor='D', seg=14, h=0.05):
+    """Raised ring with a darker floor."""
+    d = polar(math.cos(rad(lat)), lon, math.sin(rad(lat)))
+    blot(k, c, R, lon, lat, ngon(seg, r), floor, 0.012)
+    e = Vector((-math.sin(rad(lon)), math.cos(rad(lon)), 0)); n = d.cross(e); o = Vector(c) + d * math.sqrt(R * R - r * r)
+    k.tube([o + e * r * math.cos(math.tau * i / seg) + n * r * math.sin(math.tau * i / seg) for i in range(seg)], h, rim, 3, closed=True, up=d)
+
+
+def rock(k, x, y, z, r, seed, tones='KDML', n=14, flat=0.75):
+    """Irregular convex boulder."""
+    import random
+    q = random.Random(seed); pts = []
+    for i in range(n):
+        t = 1 - 2 * (i + 0.5) / n; a = i * 2.39996 + q.random() * 0.5; s = r * (0.8 + 0.4 * q.random()); w = math.sqrt(1 - t * t)
+        pts.append((w * math.cos(a) * s, w * math.sin(a) * s, t * s * flat))
+    k.hull(pts, lambda c, m: tones[3] if m.z > 0.86 else tones[2] if m.z > 0.55 else tones[1] if m.z > 0.1 else tones[0], loc=(x, y, z))
+
+
 def bezier(pts, n):
     """n+1 points on a Catmull-Rom spline through pts."""
     P = [Vector(p) for p in pts]; P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
