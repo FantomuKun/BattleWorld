@@ -94,7 +94,7 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
   const wear = (id) => paused(null, async () => { await click('[data-screen=entity] [data-key=heart0]'); await click(id ? `[data-screen=pick] [data-item=${id}]` : '[data-screen=pick] button:has-text("Ablegen")'); });
   const begin = async (heart, on) => {
     await page.evaluate(([heart, on]) => {
-      const T = __test, { run, meta } = T, d = T.game._systems.director; T.loop.stop(); T.game.abandon(); T.ui.screens.clear(); T.god = false; meta.data.gear = ['matrix_basic', 'heart_iron', 'heart_sun']; meta.equip('heart', on ? heart : null); T.start('Projectile');
+      const T = __test, { run, meta } = T, d = T.game._systems.director; T.loop.stop(); T.game.abandon(); T.ui.screens.clear(); T.god = false; meta.data.gear = ['matrix_basic', 'heart_iron', 'heart_sun']; meta.data.matterUp = { atk: 0, hp: 0, def: 0, lck: 0 }; meta.data.endergyUp = {}; meta.equip('heart', on ? heart : null); T.start('Projectile');
       d.step = () => {}; d.clearEnemies(); run.attacks.length = 0; run.pickups.clear(); run.level = 50; run.statsDirty = true; T.game.step(1 / 60); run.player.hp = run.stats.maxHp * 0.1; T.loop.start();
     }, [heart, on]);
     return state();
@@ -113,6 +113,23 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
     assert.ok(price > 0 && locked, 'no money, no upgrade'); assert.equal(s[purse], 0); assert.ok(s.max > first.max); assert.ok(Math.abs(s.hp - first.hp - (s.max - first.max)) < 1e-6 * s.max, 'the upgrade fills up what it adds');
     const again = await paused(tab, async () => {}); assert.equal(again.hp, s.hp, 'opening the shop again changes nothing'); let last; for (const id of [null, 'heart_iron', null, 'heart_iron']) { last = await wear(id); assert.ok(same(share(last), share(s))); } assert.equal(last.hp, s.hp);
     console.log(`${tab}, ${paid} x ${key} for ${price}: ${(100 * share(first)).toFixed(1)} % -> ${(100 * share(s)).toFixed(1)} %, then gear off and on: ${(100 * share(last)).toFixed(1)} %`);
+  }
+  // buying and changing gear in the same pause: the order makes no difference, and nothing heals more than the purchase alone. "|" = back into the game in between
+  const fund = (key, purse, n) => page.evaluate(([key, purse, n]) => { const { meta } = __test, matter = purse === 'matter', data = structuredClone(meta.data); let sum = 0; meta.data[purse] = 1e12; for (let k = 0; k < n; k++) { sum += matter ? meta.matterPrice(key) : meta.endergyPrice(key); if (!(matter ? meta.buyMatter(key) : meta.buyEndergy(key))) throw Error('not sold'); } Object.assign(meta.data, data); meta.data[purse] = sum; meta.refresh(); }, [key, purse, n]);
+  for (const [tab, key, purse, n, heart, on] of [['Materie', 'hp', 'matter', 10, 'heart_iron', true], ['Materie', 'hp', 'matter', 10, 'heart_sun', false], ['Endergy', 'repeatLife', 'endergy', 3, 'heart_sun', true]]) {
+    const play = async (plan) => {
+      const first = await begin(heart, on); await fund(key, purse, n); let s = first;
+      for (const part of plan.split(' | ')) s = await paused(null, async () => { for (const step of part.split(' ')) {
+        if (step === 'buy') { await click(`.tab:has-text("${tab}")`); for (let k = 0; k < n; k++) await click(`[data-screen=${purse}] [data-key=${key}]`); }
+        else { await click('.tab:has-text("Entität")'); await click('[data-screen=entity] [data-key=heart0]'); await click(step === 'on' ? `[data-screen=pick] [data-item=${heart}]` : '[data-screen=pick] button:has-text("Ablegen")'); }
+      } });
+      if (plan.includes('buy')) assert.equal(s[purse], 0, 'everything was paid'); return share(s);
+    };
+    const plain = await play('buy'), plans = on ? ['buy off', 'off buy', 'off buy on', 'off | buy | on'] : ['buy on', 'on buy', 'on buy off', 'on | buy | off'], shares = [];
+    for (const plan of plans) shares.push(await play(plan));
+    const free = await play(on ? 'off on off on' : 'on off on off');
+    console.log(`${key} x ${n}, ${heart} ${on ? 'worn' : 'not worn'}: only buying ${(100 * plain).toFixed(1)} %; ${plans.map((x, i) => `${x} ${(100 * shares[i]).toFixed(1)} %`).join('; ')}; no purchase ${(100 * free).toFixed(1)} %`);
+    assert.ok(plain > 0.1001); assert.ok(shares.every((x) => same(x, plain)), `${plain}: ${shares}`); assert.ok(same(free, 0.1));
   }
   await page.close();
 }

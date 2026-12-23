@@ -19,8 +19,6 @@ export function itemLines(it) {
 
 export function createMenus({ screens, game, meta, setOption, options, toast }) {
   const run = game.run, running = () => run.phase !== 'idle' && !run.committed;
-  // Only for shops: a paid upgrade fills up the health it adds. Gear goes through game.gearChanged(), or changing it back and forth would heal.
-  const bought = () => { if (running()) run.statsDirty = true; };       // the core recomputes in its next step
 
   // Stats of the running run, or those a new run would start with.
   const currentStats = () => computeStats({ level: running() ? run.level : 1, runBonuses: running() ? run.runBonuses : createRunBonuses(), stats: createStats() }, meta);
@@ -75,7 +73,7 @@ export function createMenus({ screens, game, meta, setOption, options, toast }) 
   function offer({ screen, key, iconId, name, text, level, max, price, purse, unit, buy }) {
     const sold = price === null;
     return h(`div.offer${sold ? '.sold' : ''}`, null, icon(iconId), h('div.offer-text', null, h('strong', null, name), h('span.line', null, text)), h('span.owned', null, max > 99 ? String(level) : T.owned(level, max)),
-      h('button.price', { 'data-key': key, disabled: sold || purse < price, 'aria-label': sold ? `${name}: ${T.soldOut}` : `${name}: ${T.buyFor(compact(price), unit)}`, onclick() { if (buy()) { bought(); redraw(screen, key); } } }, sold ? T.soldOut : compact(price)));
+      h('button.price', { 'data-key': key, disabled: sold || purse < price, 'aria-label': sold ? `${name}: ${T.soldOut}` : `${name}: ${T.buyFor(compact(price), unit)}`, onclick() { if (buy()) { game.upgradeBought(); redraw(screen, key); } } }, sold ? T.soldOut : compact(price)));
   }
 
   const api = {

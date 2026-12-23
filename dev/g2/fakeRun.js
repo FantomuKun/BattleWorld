@@ -44,6 +44,7 @@ export function createFakeGame({ meta, bus }) {
     useFreeze() { calls.push(['freeze']); if (run.charges.freeze > 0) { run.charges.freeze--; run.freezeT = 5; bus.emit('freeze', null); } },
     useHold() { calls.push(['hold']); if (run.charges.hold > 0) { run.charges.hold--; run.holdT = 20; bus.emit('hold', null); } },
     requestDash() { calls.push(['dash']); run.player.dashCd = 3; bus.emit('dash', null); },
+    upgradeBought() { calls.push(['upgradeBought']); },
     gearChanged() { calls.push(['gearChanged']); },
     abandon() { calls.push(['abandon']); game.finish('over'); },
     finish(phase) { run.phase = phase; run.paused = false; meta.commitRun(run); bus.emit(phase === 'victory' ? 'victory' : 'gameOver', null); },
