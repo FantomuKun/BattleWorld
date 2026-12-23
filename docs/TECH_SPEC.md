@@ -72,6 +72,18 @@ meta.load() / meta.commitRun(run) / meta.save()
 ```
 Bis G2 liefert, nutzt G1 einfache Stubs in `dev/g1/stubs.js`, nicht in `src/`. Umgekehrt nutzt G2 `dev/g2/fakeRun.js`.
 
+### 3.3a Ergänzungen (bestätigt)
+1. `initRun(run, meta, startAttackId)` aus `src/progression/index.js` füllt alle G2-Felder. G1 ruft es einmal in `start()`. Der Index exportiert auch alle Funktionen aus 3.3.
+2. `run.enemies.type[i]` ist der Index in `src/data/enemies.json`. `enemyTypeId` akzeptiert Index oder String-ID.
+3. `loot.onKill` **vor** dem swap-remove aufrufen. Boss: `enemyIndex = -1`, Daten aus `run.boss = { typeId, x, z, hp, maxHp }`.
+4. Nach `loot.step`: `if (run.statsDirty) computeStats(run, meta)`. `computeStats` löscht das Flag. Steigt `maxHp`, steigt `hp` um dieselbe Differenz (G1).
+5. `pickup`-Arten: `xp`, `heal`, `magnet`, `chest`, `orbSmall`, `orbBig`, `gear`. G1 reagiert auf `heal` (→ `combat.heal`) und `chest`.
+6. **Truhen öffnen nie mitten im Schritt:** Der Handler zählt nur `pendingChests` hoch. Am Ende von `step` öffnet G1 höchstens eine Auswahl. Reihenfolge: Tier-Karte vor Truhe, keine Truhe während `transition`, `over` oder `victory`; offene Truhen bleiben vorgemerkt.
+7. `cards.reroll(run, meta, rng) -> bool`.
+8. `createMeta({ storage })` mit `load`, `save`, `commitRun`, `startCharges()`, `hasDash()`, `startAttacks()`. In Node `storage: null`. `commitRun` ist pro Run idempotent und läuft bei Tod, Sieg und Abbruch.
+9. Welt → Bildschirm: Spieler immer in der Bildmitte. Wegen der 75°-Neigung ist die Vertikale um `sin(75°) = 0,966` gestaucht; `camera.js` exportiert `pixelsPerMetre`, G2 rechnet damit.
+10. `endergyPriceMul` in `src/config/progression.js`, Startwert **0,1** [S]. Referenzpreise bleiben in den Daten unverändert. Endgültiger Wert nach G1-11.
+
 ### 3.4 Event-Bus (`src/core/bus.js`)
 `bus.on(type, fn) -> off`, `bus.emit(type, payload)`. Payloads sind wiederverwendete Objekte, Empfänger dürfen sie nicht speichern.
 
