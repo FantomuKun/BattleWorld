@@ -1,0 +1,237 @@
+{
+ "meta": {
+  "source": "https://grow-incremental.fandom.com/api.php (action=query, prop=revisions)",
+  "pages": {
+   "Formulas": "2026-11-14"
+  },
+  "note": "Referenzwerte der Vorlage; Namen nur als Referenz-ID, nicht fuer unser Spiel."
+ },
+ "game_version": "1.5.5",
+ "kills_per_tier": {
+  "1": 20,
+  "2": 35,
+  "3-8": 50,
+  "9-14": 70,
+  "15-28": 80,
+  "29": 20,
+  "30": 40,
+  "31": 60,
+  "32": 70,
+  "33+": 100
+ },
+ "max_on_screen": {
+  "1": 65,
+  "2": 80,
+  "29": 10,
+  "30": 30,
+  "31": 50,
+  "32": 70,
+  "other": 100
+ },
+ "new_enemies_per_kill": 2,
+ "previous_tier_kill_weight": 0.25,
+ "boss_tiers": [
+  2,
+  6,
+  8,
+  11,
+  14,
+  16,
+  18,
+  19,
+  20,
+  22,
+  24,
+  26,
+  28,
+  33,
+  34
+ ],
+ "boss_multipliers": {
+  "hp": 4,
+  "dmg": 1.5,
+  "xp": 3,
+  "matter": 3
+ },
+ "tier_factor": {
+  "1-6": "0.35+0.108*(t-1)",
+  "7-8": 1.0,
+  "9-14": 0.85,
+  "15+": 0.55
+ },
+ "path_factor": {
+  "1-8": 1,
+  "9-14": 0.8,
+  "15+": 0.6
+ },
+ "early_factor_reality0_tiers1_8": 0.65,
+ "early_bonus_dmg": {
+  "1": 15,
+  "2": 40,
+  "3": 70,
+  "4-6": 100
+ },
+ "reality_multipliers": {
+  "columns": [
+   "hp",
+   "dmg",
+   "matter_endergy",
+   "xp"
+  ],
+  "0": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "1": [
+   2,
+   2,
+   2,
+   1.5
+  ],
+  "2": [
+   6,
+   5,
+   4,
+   2.25
+  ],
+  "3": [
+   18,
+   9,
+   8,
+   3.375
+  ],
+  "4+": [
+   64,
+   14,
+   16,
+   5.06
+  ]
+ },
+ "enrage": {
+  "after_s": 60,
+  "points": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    30,
+    5,
+    2.5
+   ],
+   [
+    60,
+    10,
+    4
+   ]
+  ],
+  "columns": [
+   "s_enraged",
+   "dmg_mult",
+   "speed_mult"
+  ]
+ },
+ "rarity": {
+  "names": [
+   "Normal",
+   "Uncommon",
+   "Rare",
+   "Epic",
+   "Legendary"
+  ],
+  "weights": [
+   "1000",
+   "120*r",
+   "20+5*r^2",
+   "4*r^2",
+   "2.5*r^2"
+  ],
+  "strength": [
+   1,
+   1.25,
+   1.5,
+   1.75,
+   2
+  ],
+  "r": "Luck/Level"
+ },
+ "cards": {
+  "attack_speed_pct": 10,
+  "projectile_size_pct": 10,
+  "aura_size_pct": 5,
+  "projectile_speed": 90,
+  "projectiles": 1,
+  "damage_pct": 10,
+  "crit_chance_pct": 5,
+  "crit_damage_pct": 20,
+  "resilience_pct": 5,
+  "life_pct": 10,
+  "xp_pct": 5
+ },
+ "exploration_pickups": {
+  "big": {
+   "count_per_phase": 3,
+   "distance": [
+    1400,
+    2200
+   ]
+  },
+  "small": {
+   "every_s": 10,
+   "distance": [
+    350,
+    900
+   ],
+   "max": 10
+  },
+  "values_big_small": {
+   "xp": [
+    5,
+    1
+   ],
+   "resilience": [
+    5,
+    1
+   ],
+   "crit": [
+    5,
+    1
+   ],
+   "crit_damage": [
+    20,
+    4
+   ],
+   "damage": [
+    10,
+    2
+   ],
+   "projectiles": [
+    1,
+    0
+   ],
+   "attack_speed": [
+    10,
+    2
+   ],
+   "move_speed": [
+    5,
+    1
+   ],
+   "size": [
+    10,
+    2
+   ]
+  }
+ },
+ "drop_chance_base_by_reality": {
+  "0": 0.04,
+  "1": 0.03,
+  "2-3": 0.02,
+  "4+": 0.01
+ },
+ "boss_matrix_drop": 0.33,
+ "elite_drop": 0.06
+}

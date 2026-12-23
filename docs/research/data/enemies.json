@@ -1,0 +1,1319 @@
+{
+ "meta": {
+  "source": "https://grow-incremental.fandom.com/api.php (action=query, prop=revisions)",
+  "pages": {
+   "Bestiary": "2026-11-02"
+  },
+  "note": "Referenzwerte der Vorlage; Namen nur als Referenz-ID, nicht fuer unser Spiel."
+ },
+ "values": "Reality 0, wie im Tier-Screen",
+ "tier_enemies": [
+  {
+   "tier": 1,
+   "name": "Gluon",
+   "boss": false,
+   "path": null,
+   "level": 3,
+   "hp": 56,
+   "dmg": 12
+  },
+  {
+   "tier": 1,
+   "name": "Neutrino",
+   "boss": false,
+   "path": null,
+   "level": 5,
+   "hp": 119,
+   "dmg": 19
+  },
+  {
+   "tier": 1,
+   "name": "Quark",
+   "boss": false,
+   "path": null,
+   "level": 1,
+   "hp": 21,
+   "dmg": 9
+  },
+  {
+   "tier": 2,
+   "name": "Alpha Particle",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 2453,
+   "dmg": 101
+  },
+  {
+   "tier": 2,
+   "name": "Helium Nucleus",
+   "boss": false,
+   "path": null,
+   "level": 15,
+   "hp": 424,
+   "dmg": 48
+  },
+  {
+   "tier": 2,
+   "name": "Neutron",
+   "boss": false,
+   "path": null,
+   "level": 12,
+   "hp": 311,
+   "dmg": 41
+  },
+  {
+   "tier": 2,
+   "name": "Proton",
+   "boss": false,
+   "path": null,
+   "level": 8,
+   "hp": 189,
+   "dmg": 28
+  },
+  {
+   "tier": 3,
+   "name": "Deuterium",
+   "boss": false,
+   "path": null,
+   "level": 40,
+   "hp": 1420,
+   "dmg": 142
+  },
+  {
+   "tier": 3,
+   "name": "Helium",
+   "boss": false,
+   "path": null,
+   "level": 50,
+   "hp": 1790,
+   "dmg": 160
+  },
+  {
+   "tier": 3,
+   "name": "Hydrogen",
+   "boss": false,
+   "path": null,
+   "level": 30,
+   "hp": 880,
+   "dmg": 99
+  },
+  {
+   "tier": 3,
+   "name": "Lithium",
+   "boss": false,
+   "path": null,
+   "level": 65,
+   "hp": 2751,
+   "dmg": 269
+  },
+  {
+   "tier": 4,
+   "name": "Carbon",
+   "boss": false,
+   "path": null,
+   "level": 85,
+   "hp": 3115,
+   "dmg": 324
+  },
+  {
+   "tier": 4,
+   "name": "Iron",
+   "boss": false,
+   "path": null,
+   "level": 175,
+   "hp": 10404,
+   "dmg": 918
+  },
+  {
+   "tier": 4,
+   "name": "Nitrogen",
+   "boss": false,
+   "path": null,
+   "level": 110,
+   "hp": 4534,
+   "dmg": 467
+  },
+  {
+   "tier": 4,
+   "name": "Oxygen",
+   "boss": false,
+   "path": null,
+   "level": 140,
+   "hp": 6462,
+   "dmg": 606
+  },
+  {
+   "tier": 5,
+   "name": "Ammonia",
+   "boss": false,
+   "path": null,
+   "level": 340,
+   "hp": 21386,
+   "dmg": 1977
+  },
+  {
+   "tier": 5,
+   "name": "CO2",
+   "boss": false,
+   "path": null,
+   "level": 280,
+   "hp": 15423,
+   "dmg": 1559
+  },
+  {
+   "tier": 5,
+   "name": "Ozone",
+   "boss": false,
+   "path": null,
+   "level": 420,
+   "hp": 34991,
+   "dmg": 3052
+  },
+  {
+   "tier": 5,
+   "name": "Water Molecule",
+   "boss": false,
+   "path": null,
+   "level": 220,
+   "hp": 10502,
+   "dmg": 1065
+  },
+  {
+   "tier": 6,
+   "name": "DNA",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 534053,
+   "dmg": 18727
+  },
+  {
+   "tier": 6,
+   "name": "Amino Acid",
+   "boss": false,
+   "path": null,
+   "level": 650,
+   "hp": 71603,
+   "dmg": 6707
+  },
+  {
+   "tier": 6,
+   "name": "Glucose",
+   "boss": false,
+   "path": null,
+   "level": 520,
+   "hp": 35182,
+   "dmg": 3535
+  },
+  {
+   "tier": 6,
+   "name": "Protein",
+   "boss": false,
+   "path": null,
+   "level": 800,
+   "hp": 64089,
+   "dmg": 6426
+  },
+  {
+   "tier": 7,
+   "name": "Mitochondria",
+   "boss": false,
+   "path": null,
+   "level": 2800,
+   "hp": 851216,
+   "dmg": 74508
+  },
+  {
+   "tier": 7,
+   "name": "Ribosome",
+   "boss": false,
+   "path": null,
+   "level": 1300,
+   "hp": 149510,
+   "dmg": 14970
+  },
+  {
+   "tier": 7,
+   "name": "Virus",
+   "boss": false,
+   "path": null,
+   "level": 1700,
+   "hp": 229510,
+   "dmg": 22970
+  },
+  {
+   "tier": 8,
+   "name": "Tardigrade",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 17920064,
+   "dmg": 630045
+  },
+  {
+   "tier": 8,
+   "name": "Bacterium",
+   "boss": false,
+   "path": null,
+   "level": 3500,
+   "hp": 787510,
+   "dmg": 78770
+  },
+  {
+   "tier": 8,
+   "name": "Cell",
+   "boss": false,
+   "path": null,
+   "level": 5500,
+   "hp": 1787510,
+   "dmg": 178770
+  },
+  {
+   "tier": 8,
+   "name": "Red Blood Cell",
+   "boss": false,
+   "path": null,
+   "level": 4500,
+   "hp": 1237510,
+   "dmg": 123770
+  },
+  {
+   "tier": 9,
+   "name": "Ant",
+   "boss": false,
+   "path": "Land",
+   "level": 12000,
+   "hp": 6630009,
+   "dmg": 663017
+  },
+  {
+   "tier": 9,
+   "name": "Aphid",
+   "boss": false,
+   "path": "Land",
+   "level": 9000,
+   "hp": 3825009,
+   "dmg": 382517
+  },
+  {
+   "tier": 9,
+   "name": "Ladybug",
+   "boss": false,
+   "path": "Land",
+   "level": 15000,
+   "hp": 13260011,
+   "dmg": 1224020
+  },
+  {
+   "tier": 9,
+   "name": "Fry",
+   "boss": false,
+   "path": "Sea",
+   "level": 11000,
+   "hp": 5610009,
+   "dmg": 561017
+  },
+  {
+   "tier": 9,
+   "name": "Goldfish",
+   "boss": false,
+   "path": "Sea",
+   "level": 15000,
+   "hp": 13260011,
+   "dmg": 1224020
+  },
+  {
+   "tier": 9,
+   "name": "Guppy",
+   "boss": false,
+   "path": "Sea",
+   "level": 13000,
+   "hp": 7735009,
+   "dmg": 773517
+  },
+  {
+   "tier": 9,
+   "name": "Tadpole",
+   "boss": false,
+   "path": "Sea",
+   "level": 9000,
+   "hp": 3825009,
+   "dmg": 382517
+  },
+  {
+   "tier": 10,
+   "name": "Coral Snake",
+   "boss": false,
+   "path": "Land",
+   "level": 27000,
+   "hp": 41769011,
+   "dmg": 3855620
+  },
+  {
+   "tier": 10,
+   "name": "Mouse",
+   "boss": false,
+   "path": "Land",
+   "level": 17000,
+   "hp": 13005009,
+   "dmg": 1300517
+  },
+  {
+   "tier": 10,
+   "name": "Rat",
+   "boss": false,
+   "path": "Land",
+   "level": 22000,
+   "hp": 21505009,
+   "dmg": 2150517
+  },
+  {
+   "tier": 10,
+   "name": "Barracuda",
+   "boss": false,
+   "path": "Sea",
+   "level": 20000,
+   "hp": 17850009,
+   "dmg": 1785017
+  },
+  {
+   "tier": 10,
+   "name": "Clownfish",
+   "boss": false,
+   "path": "Sea",
+   "level": 17000,
+   "hp": 16906511,
+   "dmg": 1560620
+  },
+  {
+   "tier": 10,
+   "name": "Moray Eel",
+   "boss": false,
+   "path": "Sea",
+   "level": 23000,
+   "hp": 23460009,
+   "dmg": 2346017
+  },
+  {
+   "tier": 10,
+   "name": "Swordfish",
+   "boss": false,
+   "path": "Sea",
+   "level": 27000,
+   "hp": 41769011,
+   "dmg": 3855620
+  },
+  {
+   "tier": 11,
+   "name": "Captain's Tank",
+   "boss": true,
+   "path": "Land",
+   "level": null,
+   "hp": 460530051,
+   "dmg": 11513276
+  },
+  {
+   "tier": 11,
+   "name": "Captain's Corvette",
+   "boss": true,
+   "path": "Sea",
+   "level": null,
+   "hp": 368424041,
+   "dmg": 9210620
+  },
+  {
+   "tier": 11,
+   "name": "Drone",
+   "boss": false,
+   "path": "Land",
+   "level": 30000,
+   "hp": 39525009,
+   "dmg": 3952517
+  },
+  {
+   "tier": 11,
+   "name": "Officer",
+   "boss": false,
+   "path": "Land",
+   "level": 38000,
+   "hp": 81880511,
+   "dmg": 7558220
+  },
+  {
+   "tier": 11,
+   "name": "Soldier",
+   "boss": false,
+   "path": "Land",
+   "level": 35000,
+   "hp": 53550009,
+   "dmg": 5355017
+  },
+  {
+   "tier": 11,
+   "name": "Armed Zodiac",
+   "boss": false,
+   "path": "Sea",
+   "level": 38000,
+   "hp": 81880511,
+   "dmg": 7558220
+  },
+  {
+   "tier": 11,
+   "name": "Autonomous Torpedo",
+   "boss": false,
+   "path": "Sea",
+   "level": 34000,
+   "hp": 50575009,
+   "dmg": 5057517
+  },
+  {
+   "tier": 11,
+   "name": "Submarine Drone",
+   "boss": false,
+   "path": "Sea",
+   "level": 30000,
+   "hp": 39525009,
+   "dmg": 3952517
+  },
+  {
+   "tier": 12,
+   "name": "Light Tank",
+   "boss": false,
+   "path": "Land",
+   "level": 58000,
+   "hp": 145435009,
+   "dmg": 14543517
+  },
+  {
+   "tier": 12,
+   "name": "Mistral Fighter",
+   "boss": false,
+   "path": "Land",
+   "level": 70000,
+   "hp": 211225009,
+   "dmg": 21122517
+  },
+  {
+   "tier": 12,
+   "name": "Soldier Battalion",
+   "boss": false,
+   "path": "Land",
+   "level": 48000,
+   "hp": 99960009,
+   "dmg": 9996017
+  },
+  {
+   "tier": 12,
+   "name": "Corvette",
+   "boss": false,
+   "path": "Sea",
+   "level": 63000,
+   "hp": 171360009,
+   "dmg": 17136017
+  },
+  {
+   "tier": 12,
+   "name": "Mistral Fighter",
+   "boss": false,
+   "path": "Sea",
+   "level": 55000,
+   "hp": 130900009,
+   "dmg": 13090017
+  },
+  {
+   "tier": 12,
+   "name": "Patrol Ships",
+   "boss": false,
+   "path": "Sea",
+   "level": 48000,
+   "hp": 99960009,
+   "dmg": 9996017
+  },
+  {
+   "tier": 12,
+   "name": "Submarine",
+   "boss": false,
+   "path": "Sea",
+   "level": 70000,
+   "hp": 274592511,
+   "dmg": 25347020
+  },
+  {
+   "tier": 13,
+   "name": "Fighter Squadron",
+   "boss": false,
+   "path": "Land",
+   "level": 100000,
+   "hp": 429250009,
+   "dmg": 42925017
+  },
+  {
+   "tier": 13,
+   "name": "Light Tank Squadron",
+   "boss": false,
+   "path": "Land",
+   "level": 78000,
+   "hp": 261885009,
+   "dmg": 26188517
+  },
+  {
+   "tier": 13,
+   "name": "Mega Tank",
+   "boss": false,
+   "path": "Land",
+   "level": 90000,
+   "hp": 348075009,
+   "dmg": 34807517
+  },
+  {
+   "tier": 13,
+   "name": "Stealth Bomber",
+   "boss": false,
+   "path": "Land",
+   "level": 110000,
+   "hp": 674602511,
+   "dmg": 62271020
+  },
+  {
+   "tier": 13,
+   "name": "Destroyer",
+   "boss": false,
+   "path": "Sea",
+   "level": 88000,
+   "hp": 332860009,
+   "dmg": 33286017
+  },
+  {
+   "tier": 13,
+   "name": "Fighter Squadron",
+   "boss": false,
+   "path": "Sea",
+   "level": 100000,
+   "hp": 429250009,
+   "dmg": 42925017
+  },
+  {
+   "tier": 13,
+   "name": "Flagship",
+   "boss": false,
+   "path": "Sea",
+   "level": 110000,
+   "hp": 674602511,
+   "dmg": 62271020
+  },
+  {
+   "tier": 13,
+   "name": "Frigates",
+   "boss": false,
+   "path": "Sea",
+   "level": 78000,
+   "hp": 261885009,
+   "dmg": 26188517
+  },
+  {
+   "tier": 14,
+   "name": "Mechanical Titan",
+   "boss": true,
+   "path": "Land",
+   "level": null,
+   "hp": 6568800051,
+   "dmg": 229908036
+  },
+  {
+   "tier": 14,
+   "name": "Aircraft Carrier",
+   "boss": true,
+   "path": "Sea",
+   "level": null,
+   "hp": 6568800051,
+   "dmg": 164220026
+  },
+  {
+   "tier": 14,
+   "name": "Fighter Armada",
+   "boss": false,
+   "path": "Land",
+   "level": 120000,
+   "hp": 617100009,
+   "dmg": 61710017
+  },
+  {
+   "tier": 14,
+   "name": "Mega Tank Squadron",
+   "boss": false,
+   "path": "Land",
+   "level": 145000,
+   "hp": 899725009,
+   "dmg": 89972517
+  },
+  {
+   "tier": 14,
+   "name": "Armored Battleship",
+   "boss": false,
+   "path": "Sea",
+   "level": 155000,
+   "hp": 1335945011,
+   "dmg": 123318020
+  },
+  {
+   "tier": 14,
+   "name": "Destroyer Fleet",
+   "boss": false,
+   "path": "Sea",
+   "level": 140000,
+   "hp": 838950009,
+   "dmg": 83895017
+  },
+  {
+   "tier": 14,
+   "name": "Hunter Armada",
+   "boss": false,
+   "path": "Sea",
+   "level": 120000,
+   "hp": 617100009,
+   "dmg": 61710017
+  },
+  {
+   "tier": 15,
+   "name": "Debris",
+   "boss": false,
+   "path": null,
+   "level": 175000,
+   "hp": 847000006,
+   "dmg": 84700011
+  },
+  {
+   "tier": 15,
+   "name": "Defense Satellite",
+   "boss": false,
+   "path": null,
+   "level": 215000,
+   "hp": 1277100006,
+   "dmg": 127710011
+  },
+  {
+   "tier": 15,
+   "name": "Orbital Station",
+   "boss": false,
+   "path": null,
+   "level": 235000,
+   "hp": 1982695007,
+   "dmg": 183018013
+  },
+  {
+   "tier": 15,
+   "name": "T Fighter",
+   "boss": false,
+   "path": null,
+   "level": 195000,
+   "hp": 1051050006,
+   "dmg": 105105011
+  },
+  {
+   "tier": 16,
+   "name": "Luna",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 16948800033,
+   "dmg": 423720017
+  },
+  {
+   "tier": 16,
+   "name": "Stellar Battleship",
+   "boss": false,
+   "path": null,
+   "level": 305000,
+   "hp": 3336547507,
+   "dmg": 307989013
+  },
+  {
+   "tier": 16,
+   "name": "Stellar Destroyer",
+   "boss": false,
+   "path": null,
+   "level": 280000,
+   "hp": 2163700006,
+   "dmg": 216370011
+  },
+  {
+   "tier": 16,
+   "name": "T Fighter Squadron",
+   "boss": false,
+   "path": null,
+   "level": 255000,
+   "hp": 1795200006,
+   "dmg": 179520011
+  },
+  {
+   "tier": 17,
+   "name": "Fortress Ship",
+   "boss": false,
+   "path": null,
+   "level": 420000,
+   "hp": 6321315007,
+   "dmg": 583506013
+  },
+  {
+   "tier": 17,
+   "name": "Imperial Fleet",
+   "boss": false,
+   "path": null,
+   "level": 375000,
+   "hp": 3877500006,
+   "dmg": 387750011
+  },
+  {
+   "tier": 18,
+   "name": "Terra",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 44701800033,
+   "dmg": 1117545017
+  },
+  {
+   "tier": 18,
+   "name": "Debris Field",
+   "boss": false,
+   "path": null,
+   "level": 475000,
+   "hp": 6217750006,
+   "dmg": 621775011
+  },
+  {
+   "tier": 18,
+   "name": "Fortress Fleet",
+   "boss": false,
+   "path": null,
+   "level": 500000,
+   "hp": 6888750006,
+   "dmg": 688875011
+  },
+  {
+   "tier": 18,
+   "name": "Imperial Armada",
+   "boss": false,
+   "path": null,
+   "level": 440000,
+   "hp": 5336100006,
+   "dmg": 533610011
+  },
+  {
+   "tier": 19,
+   "name": "Jupiter",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 71982900033,
+   "dmg": 1799572517
+  },
+  {
+   "tier": 19,
+   "name": "Asteroid Field",
+   "boss": false,
+   "path": null,
+   "level": 575000,
+   "hp": 9108000006,
+   "dmg": 910800011
+  },
+  {
+   "tier": 19,
+   "name": "Imperial Parade",
+   "boss": false,
+   "path": null,
+   "level": 600000,
+   "hp": 9916500006,
+   "dmg": 991650011
+  },
+  {
+   "tier": 20,
+   "name": "The Sun",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 73443186590,
+   "dmg": 1836079680
+  },
+  {
+   "tier": 20,
+   "name": "Death Star",
+   "boss": false,
+   "path": null,
+   "level": 650000,
+   "hp": 15127612507,
+   "dmg": 1396395013
+  },
+  {
+   "tier": 20,
+   "name": "The Empire",
+   "boss": false,
+   "path": null,
+   "level": 635000,
+   "hp": 11106150006,
+   "dmg": 1110615011
+  },
+  {
+   "tier": 21,
+   "name": "Cosmic Monster",
+   "boss": false,
+   "path": null,
+   "level": 1000000,
+   "hp": 55055000011,
+   "dmg": 4404400018
+  },
+  {
+   "tier": 21,
+   "name": "Solar System",
+   "boss": false,
+   "path": null,
+   "level": 900000,
+   "hp": 33449625008,
+   "dmg": 2898967514
+  },
+  {
+   "tier": 21,
+   "name": "Star",
+   "boss": false,
+   "path": null,
+   "level": 800000,
+   "hp": 26433000008,
+   "dmg": 2290860014
+  },
+  {
+   "tier": 22,
+   "name": "Black Hole",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 788972800062,
+   "dmg": 21133200033
+  },
+  {
+   "tier": 22,
+   "name": "Elite Cosmic Monster",
+   "boss": false,
+   "path": null,
+   "level": 1500000,
+   "hp": 154790625014,
+   "dmg": 11764087521
+  },
+  {
+   "tier": 22,
+   "name": "Giant Star",
+   "boss": false,
+   "path": null,
+   "level": 1200000,
+   "hp": 71339400010,
+   "dmg": 5944950017
+  },
+  {
+   "tier": 22,
+   "name": "Twin Stars",
+   "boss": false,
+   "path": null,
+   "level": 1400000,
+   "hp": 118664700012,
+   "dmg": 9708930020
+  },
+  {
+   "tier": 22,
+   "name": "Type II Civilization",
+   "boss": false,
+   "path": null,
+   "level": 1400000,
+   "hp": 118664700012,
+   "dmg": 9169545019
+  },
+  {
+   "tier": 23,
+   "name": "Constellation",
+   "boss": false,
+   "path": null,
+   "level": 1800000,
+   "hp": 178299000011,
+   "dmg": 15155415019
+  },
+  {
+   "tier": 23,
+   "name": "Cosmic Cluster",
+   "boss": false,
+   "path": null,
+   "level": 2000000,
+   "hp": 308154000015,
+   "dmg": 24212100024
+  },
+  {
+   "tier": 24,
+   "name": "Galaxy",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 3466155000077,
+   "dmg": 103984650046
+  },
+  {
+   "tier": 24,
+   "name": "Ancient Cosmic Cluster",
+   "boss": false,
+   "path": null,
+   "level": 2700000,
+   "hp": 641757600018,
+   "dmg": 50137312528
+  },
+  {
+   "tier": 24,
+   "name": "Old Constellation",
+   "boss": false,
+   "path": null,
+   "level": 2200000,
+   "hp": 332901250014,
+   "dmg": 26632100022
+  },
+  {
+   "tier": 24,
+   "name": "Sword Constellation",
+   "boss": false,
+   "path": null,
+   "level": 2500000,
+   "hp": 515831250017,
+   "dmg": 39547062525
+  },
+  {
+   "tier": 25,
+   "name": "Black Hole",
+   "boss": false,
+   "path": null,
+   "level": 5000000,
+   "hp": 2062912500017,
+   "dmg": 151280250024
+  },
+  {
+   "tier": 25,
+   "name": "Galaxy",
+   "boss": false,
+   "path": null,
+   "level": 4000000,
+   "hp": 880220000011,
+   "dmg": 66016500017
+  },
+  {
+   "tier": 26,
+   "name": "Cosmic Aberration",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 24643080000077,
+   "dmg": 660082500041
+  },
+  {
+   "tier": 26,
+   "name": "Cosmic Monster Horde",
+   "boss": false,
+   "path": null,
+   "level": 7500000,
+   "hp": 4641243750017,
+   "dmg": 340357875024
+  },
+  {
+   "tier": 26,
+   "name": "Old Galaxy",
+   "boss": false,
+   "path": null,
+   "level": 6000000,
+   "hp": 2178363000012,
+   "dmg": 168328050019
+  },
+  {
+   "tier": 26,
+   "name": "Type III Civilization",
+   "boss": false,
+   "path": null,
+   "level": 7000000,
+   "hp": 3773539000015,
+   "dmg": 269538500022
+  },
+  {
+   "tier": 27,
+   "name": "Enormous Galaxy",
+   "boss": false,
+   "path": null,
+   "level": 12000000,
+   "hp": 11088924000015,
+   "dmg": 792066000022
+  },
+  {
+   "tier": 27,
+   "name": "Intertwined Galaxy",
+   "boss": false,
+   "path": null,
+   "level": 10000000,
+   "hp": 6875687500014,
+   "dmg": 495049500020
+  },
+  {
+   "tier": 28,
+   "name": "Universe",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 142567920000088,
+   "dmg": 4009722750050
+  },
+  {
+   "tier": 28,
+   "name": "Enormous Intertwined Galaxy",
+   "boss": false,
+   "path": null,
+   "level": 15000000,
+   "hp": 17326155000015,
+   "dmg": 1237582500022
+  },
+  {
+   "tier": 28,
+   "name": "Giant Galaxy",
+   "boss": false,
+   "path": null,
+   "level": 14000000,
+   "hp": 17249232000018,
+   "dmg": 1347596250028
+  },
+  {
+   "tier": 29,
+   "name": "Universe",
+   "boss": false,
+   "path": null,
+   "level": 22000000,
+   "hp": 39931815000017,
+   "dmg": 2928333100024
+  },
+  {
+   "tier": 30,
+   "name": "Distant Universe",
+   "boss": false,
+   "path": null,
+   "level": 30000000,
+   "hp": 79202640000018,
+   "dmg": 6187706250028
+  },
+  {
+   "tier": 31,
+   "name": "Exiled Universe",
+   "boss": false,
+   "path": null,
+   "level": 40000000,
+   "hp": 154003850000019,
+   "dmg": 12320308000031
+  },
+  {
+   "tier": 32,
+   "name": "Infinite Universe",
+   "boss": false,
+   "path": null,
+   "level": 55000000,
+   "hp": 316118247500021,
+   "dmg": 24956703750033
+  },
+  {
+   "tier": 33,
+   "name": "Multiverse",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 2784412125000099,
+   "dmg": 81212020312558
+  },
+  {
+   "tier": 33,
+   "name": "Absolute Universe",
+   "boss": false,
+   "path": null,
+   "level": 70000000,
+   "hp": 539007700000022,
+   "dmg": 43120616000035
+  },
+  {
+   "tier": 33,
+   "name": "Type IV Civilization",
+   "boss": false,
+   "path": null,
+   "level": 72000000,
+   "hp": 598760316000023,
+   "dmg": 49896693000039
+  },
+  {
+   "tier": 34,
+   "name": "Everything and Nothing Deus",
+   "boss": true,
+   "path": null,
+   "level": null,
+   "hp": 5390604450000110,
+   "dmg": 161718133500066
+  },
+  {
+   "tier": 34,
+   "name": "Dark Multiverse",
+   "boss": false,
+   "path": null,
+   "level": 85000000,
+   "hp": 993449187500028,
+   "dmg": 74508689062541
+  },
+  {
+   "tier": 34,
+   "name": "Multiverse",
+   "boss": false,
+   "path": null,
+   "level": 85000000,
+   "hp": 794759350000022,
+   "dmg": 59606951250033
+  }
+ ],
+ "other": [
+  {
+   "group": "Elites",
+   "name": "Absolute Cycle"
+  },
+  {
+   "group": "Elites",
+   "name": "Concordia"
+  },
+  {
+   "group": "Elites",
+   "name": "Dragon Constellation"
+  },
+  {
+   "group": "Elites",
+   "name": "Gold"
+  },
+  {
+   "group": "Elites",
+   "name": "Helicarrier"
+  },
+  {
+   "group": "Elites",
+   "name": "Endergized Hero"
+  },
+  {
+   "group": "Elites",
+   "name": "Lt. John Crusher"
+  },
+  {
+   "group": "Elites",
+   "name": "Endergized Hero"
+  },
+  {
+   "group": "Elites",
+   "name": "Lt. John Crusher"
+  },
+  {
+   "group": "Hell Mode",
+   "name": "R² Civilization"
+  },
+  {
+   "group": "Hell Mode",
+   "name": "Race Turtle"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Envy"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Gluttony"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Greed"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Inner Demon"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Inner Peace"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Lust"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Pride"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Sloth"
+  },
+  {
+   "group": "Sin Rifts",
+   "name": "Wrath"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "0"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "1"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "16-bits"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "8-bits"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Absolute 0"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Absolute 1"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Anomaly"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Antithesis"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Chronovore"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Convergence"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Dark Pulse"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Encoded Matrix"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Nexus"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Oblivion"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Paradox"
+  },
+  {
+   "group": "Glitches and Rifts",
+   "name": "Serene Glow"
+  }
+ ]
+}

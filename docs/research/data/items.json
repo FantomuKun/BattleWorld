@@ -1,0 +1,467 @@
+{
+ "meta": {
+  "source": "https://grow-incremental.fandom.com/api.php (action=query, prop=revisions)",
+  "pages": {
+   "Core": "2026-11-02",
+   "Heart": "2026-11-02",
+   "Element": "2026-11-02",
+   "Matrix": "2026-11-02"
+  },
+  "note": "Referenzwerte der Vorlage; Namen nur als Referenz-ID, nicht fuer unser Spiel."
+ },
+ "values": "Reality 0",
+ "slots": {
+  "Core": [
+   {
+    "name": "Lithium",
+    "stats": "+10 ATK; +55% ATK"
+   },
+   {
+    "name": "Mitochondria",
+    "stats": "+300 ATK; +200% ATK; +10% ATK SPD"
+   },
+   {
+    "name": "Swordfish",
+    "stats": "+2,000 ATK; +300% ATK; +15% ATK SPD"
+   },
+   {
+    "name": "Captain's Tank",
+    "stats": "+2,500 ATK; +340% ATK; +20% DMG"
+   },
+   {
+    "name": "Flagship",
+    "stats": "+4,000 ATK; +400% ATK"
+   },
+   {
+    "name": "Orbital Station",
+    "stats": "+7,000 ATK; +450% ATK"
+   },
+   {
+    "name": "Jupiter",
+    "stats": "+15,000 ATK; +550% ATK"
+   },
+   {
+    "name": "Sword Constellation",
+    "stats": "+80,000 ATK; +900% ATK; +30% DMG"
+   },
+   {
+    "name": "Multiverse",
+    "stats": "+400,000 ATK; +1,500% ATK; +40% DMG"
+   },
+   {
+    "name": "Dark Impulse",
+    "stats": "+5,000% ATK; +100% DMG"
+   },
+   {
+    "name": "Pride",
+    "stats": "+5,500% ATK; +10% XP; +150% DMG"
+   },
+   {
+    "name": "Cellular Core",
+    "stats": "+10,000 ATK; +4,500% ATK; +25% XP"
+   },
+   {
+    "name": "Chaotic Univers",
+    "stats": "+6,000% ATK; +20% XP; +150% DMG; +10% OVERALL DMG"
+   }
+  ],
+  "Heart": [
+   {
+    "name": "Iron",
+    "stats": "+30 HP; +60 DEF; +40% HP; +55% DEF"
+   },
+   {
+    "name": "Tardigrade",
+    "stats": "+1,400 HP; +1,000 DEF; +270% HP; +260% DEF"
+   },
+   {
+    "name": "Captain's Corvette",
+    "stats": "+2,500 HP; +420% HP; +280% DEF; +8% MSPD"
+   },
+   {
+    "name": "Zodiac",
+    "stats": "+2,200 HP; +320% HP; +300% DEF; +5% CRIT"
+   },
+   {
+    "name": "Armored Battleship",
+    "stats": "+5,000 HP; +3,000 DEF; +380% HP; +420% DEF"
+   },
+   {
+    "name": "Mechanical Titan",
+    "stats": "+6,000 HP; +4,000 DEF; +420% HP; +450% DEF; +10% ATK SPD"
+   },
+   {
+    "name": "Luna",
+    "stats": "+10,000 HP; +7,000 DEF; +580% HP; +580% DEF; +1% LIFESTEAL"
+   },
+   {
+    "name": "Stellar Battleship",
+    "stats": "+8,000 HP; +5,000 DEF; +520% HP; +520% DEF"
+   },
+   {
+    "name": "The Sun",
+    "stats": "+20,000 HP; +15,000 DEF; +700% HP; +700% DEF"
+   },
+   {
+    "name": "Galaxy",
+    "stats": "+20,000 HP; +15,000 DEF; +1,100% HP; +1,100% DEF; +5% RES"
+   },
+   {
+    "name": "Dark Multiverse",
+    "stats": "+400,000 HP; +400,000 DEF; +1,500% HP; +1,500% DEF; +5% RES"
+   },
+   {
+    "name": "Bright Serenity",
+    "stats": "+5,000% HP; +5,000% DEF; +10% RES; +30% LIFE"
+   },
+   {
+    "name": "Gluttony",
+    "stats": "+5,500% HP; +5,500% DEF; +10% XP; +15% RES; +40% LIFE"
+   },
+   {
+    "name": "Devouring Multiverse",
+    "stats": "+6,000% HP; +6,000% DEF; +20% XP; +15% RES; +10% OVERALL RES; +40% LIFE"
+   },
+   {
+    "name": "Molecular Shield",
+    "stats": "+10,000 HP; +10,000 DEF; +4,000% HP; +4,000% DEF; +25% XP"
+   }
+  ],
+  "Element": [
+   {
+    "name": "Positron",
+    "stats": "+10% XP"
+   },
+   {
+    "name": "Deuterium",
+    "stats": "+25 HP; +5% HP; +5% DEF"
+   },
+   {
+    "name": "Ozone",
+    "stats": "+10% ATK; +10% ATK SPD"
+   },
+   {
+    "name": "Peptide",
+    "stats": "+10% XP; +10% MATTER"
+   },
+   {
+    "name": "Goldfish",
+    "stats": "+15% XP; +10% ENDERGY"
+   },
+   {
+    "name": "Ladybug",
+    "stats": "+15% LCK; +15% XP"
+   },
+   {
+    "name": "Clownfish",
+    "stats": "+5% CRIT; +20% XP"
+   },
+   {
+    "name": "Officer",
+    "stats": "+15% MATTER; +10% ENDERGY"
+   },
+   {
+    "name": "Submarine",
+    "stats": "+10% ATK SPD; +20% DMG"
+   },
+   {
+    "name": "Aircraft Carrier",
+    "stats": "+1 PROJ; +20% DMG"
+   },
+   {
+    "name": "Fortress Ship",
+    "stats": "+50% HP; +20% DMG"
+   },
+   {
+    "name": "Terra",
+    "stats": "+10% XP; +1% LOOT"
+   },
+   {
+    "name": "Cosmic Monster",
+    "stats": "+1% EVENT; +10% ENDERGY"
+   },
+   {
+    "name": "Twin Stars",
+    "stats": "+50% HP; +50% DEF; +5% RES"
+   },
+   {
+    "name": "Type II Civilization",
+    "stats": "+20% XP; +15% ENDERGY"
+   },
+   {
+    "name": "Cosmic Cluster",
+    "stats": "+1% LIFESTEAL; +5% RES; +1% EVENT"
+   },
+   {
+    "name": "Cosmic Aberration",
+    "stats": "+25% XP; +1% EVENT; +1% LOOT"
+   },
+   {
+    "name": "Cosmic Monster Horde",
+    "stats": "+1% EVENT; +20% MATTER; +20% ENDERGY"
+   },
+   {
+    "name": "Type III Civilization",
+    "stats": "+25% XP; +5% RES"
+   },
+   {
+    "name": "Type IV Civilization",
+    "stats": "+20,000 ATK; +300% ATK; +10% CRIT; +20% CRIT DMG; +10% ATK SPD"
+   },
+   {
+    "name": "Everything and Nothing",
+    "stats": "+30% XP; +2% EVENT; +1% LOOT; +30% ENDERGY"
+   },
+   {
+    "name": "R² Civilization",
+    "stats": "+100% ATK; +25% XP; +15% DMG"
+   },
+   {
+    "name": "Race Turtle",
+    "stats": "+25% XP; +5% MSPD"
+   },
+   {
+    "name": "Concordia",
+    "stats": "+10% MSPD; +30% ATK SPD; +50% DMG; +40% MATTER; +40% ENDERGY"
+   },
+   {
+    "name": "Dragon Constellation",
+    "stats": "+1,200% ATK; +1,200% HP; +1,200% DEF; +800% LCK; +55% XP; +1% EVENT"
+   },
+   {
+    "name": "Endergized Hero",
+    "stats": "+60% XP; +2% EVENT; +1% LOOT"
+   },
+   {
+    "name": "Gold",
+    "stats": "+55% XP; +2% EVENT; +2% LOOT"
+   },
+   {
+    "name": "Helicarrier",
+    "stats": "+55% XP; +10% ATK SPD; +10% SIZE; +1% EVENT; +2% LOOT"
+   },
+   {
+    "name": "Lt. John Crusher",
+    "stats": "+50% CRIT DMG; +100% DMG"
+   },
+   {
+    "name": "matrix_eternel_cycle",
+    "stats": ""
+   },
+   {
+    "name": "★ 16-bits",
+    "stats": "+5% CRIT; +20% CRIT DMG; +15% DMG"
+   },
+   {
+    "name": "★ 8-bits",
+    "stats": "+10% ATK SPD; +1 PROJ"
+   },
+   {
+    "name": "Absolute 0",
+    "stats": "+50% ATK; +50% LCK; +10% DMG"
+   },
+   {
+    "name": "Absolute 1",
+    "stats": "+50% HP; +50% DEF; +5% RES"
+   },
+   {
+    "name": "Antithesis",
+    "stats": "+500% HP; +40% XP; +1% EVENT; +1% LOOT"
+   },
+   {
+    "name": "Chronovore",
+    "stats": "+600% ATK; +600% LCK; +40% DMG"
+   },
+   {
+    "name": "Convergence",
+    "stats": "+1,000% HP; +1,000% DEF; +30% LIFE"
+   },
+   {
+    "name": "element_eternel_encoded_matrix",
+    "stats": ""
+   },
+   {
+    "name": "Envy",
+    "stats": "+600% HP; +50% XP; +1% EVENT; +1% LOOT"
+   },
+   {
+    "name": "Greed",
+    "stats": "+40% XP; +1% LOOT; +40% MATTER; +40% ENDERGY"
+   },
+   {
+    "name": "Lust",
+    "stats": "+1,200% ATK; +10% CRIT; +80% CRIT DMG"
+   },
+   {
+    "name": "matrix_eternel_demon",
+    "stats": ""
+   },
+   {
+    "name": "matrix_eternel_oubli",
+    "stats": ""
+   },
+   {
+    "name": "matrix_eternel_paix",
+    "stats": ""
+   },
+   {
+    "name": "Nexus",
+    "stats": "+800% HP; +800% DEF; +40% XP; +10% RES"
+   },
+   {
+    "name": "Sloth",
+    "stats": "+800% HP; +800% DEF; +40% XP; +15% RES"
+   },
+   {
+    "name": "Wrath",
+    "stats": "+1,200% ATK; +120% CRIT DMG; +60% DMG"
+   },
+   {
+    "name": "Cheetah",
+    "stats": "+600% ATK; +55% XP; +20% ATK SPD"
+   },
+   {
+    "name": "Cosmic Singularity",
+    "stats": "+70% XP; +2% EVENT; +2% LOOT; +50% MATTER; +50% ENDERGY"
+   },
+   {
+    "name": "Eternal Light",
+    "stats": "+20% XP"
+   },
+   {
+    "name": "Everything and Nothing",
+    "stats": "+40% XP; +3% EVENT; +2% LOOT; +40% ENDERGY"
+   },
+   {
+    "name": "Everything and Nothing",
+    "stats": "+50% XP; +4% EVENT; +2% LOOT; +50% ENDERGY"
+   },
+   {
+    "name": "Galactic Force",
+    "stats": "+15% CRIT; +65% XP; +100% CRIT DMG; +25% ATK SPD; +50% DMG"
+   },
+   {
+    "name": "Gargantua Galaxy",
+    "stats": "+55% XP; +50% DMG; +50% LIFE; +1% LOOT; +50% MATTER; +50% ENDERGY"
+   },
+   {
+    "name": "Human Will",
+    "stats": "+100% ATK; +5% CRIT; +55% XP; +40% CRIT DMG; +20% DMG; +1% EVENT"
+   },
+   {
+    "name": "Organic Essence",
+    "stats": "+50% XP; +50% MATTER; +50% ENDERGY"
+   },
+   {
+    "name": "Solar Nova",
+    "stats": "+20,000 HP; +20,000 DEF; +800% HP; +800% DEF; +60% XP"
+   },
+   {
+    "name": "Storyteller",
+    "stats": "+200% ENDERGY"
+   },
+   {
+    "name": "Whale",
+    "stats": "+800% HP; +800% DEF; +55% XP; +20% SIZE"
+   }
+  ],
+  "Matrix": [
+   {
+    "name": "Annihilation Matrix",
+    "stats": "+12 ATK / +6 HP / +6 DEF / +6 LCK per level"
+   },
+   {
+    "name": "Apocalypse Matrix",
+    "stats": "+28 ATK / +15 HP / +14 DEF / +15 LCK per level"
+   },
+   {
+    "name": "Assault Matrix",
+    "stats": "+3 ATK / +2 HP / +1 DEF / +1 LCK per level"
+   },
+   {
+    "name": "Conquest Matrix",
+    "stats": "+9 ATK / +6 HP / +5 DEF / +6 LCK per level"
+   },
+   {
+    "name": "Dominion Matrix",
+    "stats": "+7 ATK / +5 HP / +5 DEF / +6 LCK per level"
+   },
+   {
+    "name": "Eternity Matrix",
+    "stats": "+9 ATK / +12 HP / +12 DEF / +9 LCK per level"
+   },
+   {
+    "name": "Fortress Matrix",
+    "stats": "+5 ATK / +7 HP / +8 DEF / +7 LCK per level"
+   },
+   {
+    "name": "Guardian Matrix",
+    "stats": "+2 ATK / +3 HP / +3 DEF / +2 LCK per level"
+   },
+   {
+    "name": "Harmony Matrix",
+    "stats": "+7 ATK / +7 HP / +7 DEF / +7 LCK per level"
+   },
+   {
+    "name": "Lucky Matrix",
+    "stats": "+4 ATK / +5 HP / +5 DEF / +7 LCK per level"
+   },
+   {
+    "name": "Predator Matrix",
+    "stats": "+4 ATK / +3 HP / +3 DEF / +3 LCK per level"
+   },
+   {
+    "name": "Resilience Matrix",
+    "stats": "+4 ATK / +6 HP / +7 DEF / +4 LCK per level"
+   },
+   {
+    "name": "Supremacy Matrix",
+    "stats": "+5 ATK / +5 HP / +5 DEF / +5 LCK per level"
+   },
+   {
+    "name": "Transcendence Matrix",
+    "stats": "+14 ATK / +22 HP / +24 DEF / +20 LCK per level"
+   },
+   {
+    "name": "Neutrino Matrix",
+    "stats": "+2 ATK / +1 HP / +1 DEF / +1 LCK per level"
+   },
+   {
+    "name": "DNA Matrix",
+    "stats": "+3 ATK / +3 HP / +2 DEF / +2 LCK per level"
+   },
+   {
+    "name": "Coral Snake",
+    "stats": "+6 ATK / +4 HP / +6 DEF / +4 LCK per level"
+   },
+   {
+    "name": "Stealth Bomber",
+    "stats": "+7 ATK / +7 HP / +7 DEF / +4 LCK per level"
+   },
+   {
+    "name": "Death Star",
+    "stats": "+8 ATK / +6 HP / +6 DEF / +6 LCK per level"
+   },
+   {
+    "name": "Black Hole",
+    "stats": "+9 ATK / +8 HP / +8 DEF / +8 LCK per level"
+   },
+   {
+    "name": "Universe",
+    "stats": "+11 ATK / +11 HP / +11 DEF / +11 LCK per level"
+   },
+   {
+    "name": "Basic Matrix",
+    "stats": "+1 ATK / +1 HP / +1 DEF / +1 LCK per level"
+   },
+   {
+    "name": "Infinity Matrix",
+    "stats": "+88 ATK / +88 HP / +88 DEF / +88 LCK per level"
+   },
+   {
+    "name": "Planetary Matrix",
+    "stats": "+42 ATK / +42 HP / +42 DEF / +42 LCK per level"
+   }
+  ]
+ }
+}

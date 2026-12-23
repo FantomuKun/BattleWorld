@@ -1,0 +1,458 @@
+{
+ "meta": {
+  "source": "https://grow-incremental.fandom.com/api.php (action=query, prop=revisions)",
+  "pages": {
+   "Skills": "2026-11-20",
+   "Formulas": "2026-11-14"
+  },
+  "note": "Referenzwerte der Vorlage; Namen nur als Referenz-ID, nicht fuer unser Spiel."
+ },
+ "basic_projectile_interval_s": 0.55,
+ "base": [
+  {
+   "id": "Projectile",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": null,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": true
+  },
+  {
+   "id": "Aura",
+   "dmg_pct_skills": 20,
+   "dmg_pct_formulas": 20,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": true
+  },
+  {
+   "id": "Clone",
+   "dmg_pct_skills": 250,
+   "dmg_pct_formulas": null,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": true
+  },
+  {
+   "id": "Bounce",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": null,
+   "unlock": "Beat Captain's Tank (Earth path)",
+   "tier": 11,
+   "can_be_starting": true
+  },
+  {
+   "id": "Orbit",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 100,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": true
+  },
+  {
+   "id": "Breath",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 100,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": false
+  },
+  {
+   "id": "Tentacle",
+   "dmg_pct_skills": 80,
+   "dmg_pct_formulas": 100,
+   "unlock": "Beat DNA",
+   "tier": 6,
+   "can_be_starting": true
+  },
+  {
+   "id": "Tail",
+   "dmg_pct_skills": 120,
+   "dmg_pct_formulas": 120,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": false
+  },
+  {
+   "id": "Wings",
+   "dmg_pct_skills": 120,
+   "dmg_pct_formulas": 120,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": false
+  },
+  {
+   "id": "Rapid Fire",
+   "dmg_pct_skills": 50,
+   "dmg_pct_formulas": 50,
+   "unlock": "From the start",
+   "tier": null,
+   "can_be_starting": true
+  },
+  {
+   "id": "Pulse",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 100,
+   "unlock": "Beat Mechanical Titan (Earth path)",
+   "tier": 14,
+   "can_be_starting": true
+  },
+  {
+   "id": "Ring",
+   "dmg_pct_skills": 150,
+   "dmg_pct_formulas": 150,
+   "unlock": "Beat Jupiter",
+   "tier": 19,
+   "can_be_starting": true
+  },
+  {
+   "id": "Sharp Shot",
+   "dmg_pct_skills": 65,
+   "dmg_pct_formulas": 65,
+   "unlock": "Beat Captain's Corvette (Sea path)",
+   "tier": 11,
+   "can_be_starting": true
+  },
+  {
+   "id": "Fleet",
+   "dmg_pct_skills": 220,
+   "dmg_pct_formulas": 220,
+   "unlock": "Beat Aircraft Carrier (Sea path)",
+   "tier": 14,
+   "can_be_starting": true
+  },
+  {
+   "id": "Ray",
+   "dmg_pct_skills": 50,
+   "dmg_pct_formulas": 50,
+   "unlock": "Beat The Sun",
+   "tier": 20,
+   "can_be_starting": true
+  },
+  {
+   "id": "Gravitation",
+   "dmg_pct_skills": 15,
+   "dmg_pct_formulas": 15,
+   "unlock": "Beat Black Hole (Reality 1 or higher)",
+   "tier": 22,
+   "can_be_starting": false
+  },
+  {
+   "id": "Cosmic",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 170,
+   "unlock": "Beat Galaxy (Reality 1 or higher)",
+   "tier": 24,
+   "can_be_starting": true
+  },
+  {
+   "id": "Lightning",
+   "dmg_pct_skills": 130,
+   "dmg_pct_formulas": 100,
+   "unlock": "Beat Cosmic Aberration (Reality 2 or higher)",
+   "tier": 26,
+   "can_be_starting": true
+  },
+  {
+   "id": "Stars",
+   "dmg_pct_skills": 25,
+   "dmg_pct_formulas": 25,
+   "unlock": "Beat Universe (Reality 3 or higher, not in Simulation mode)",
+   "tier": 28,
+   "can_be_starting": false
+  },
+  {
+   "id": "Alcoves",
+   "dmg_pct_skills": 0,
+   "dmg_pct_formulas": null,
+   "unlock": "Beat Multiverse (in Hell 1 or higher)",
+   "tier": 33,
+   "can_be_starting": false
+  }
+ ],
+ "fusions": [
+  {
+   "id": "Bastion",
+   "from": [
+    "Breath",
+    "Tail",
+    "Wings"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 150,
+   "dmg_pct_formulas": 150
+  },
+  {
+   "id": "Armed Nef",
+   "from": [
+    "Fleet",
+    "Bounce"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 250,
+   "dmg_pct_formulas": 250
+  },
+  {
+   "id": "Radiation",
+   "from": [
+    "Ray",
+    "Ring"
+   ],
+   "bonus": "Size",
+   "dmg_pct_skills": 120,
+   "dmg_pct_formulas": 100
+  },
+  {
+   "id": "Barrage Fire",
+   "from": [
+    "Sharp Shot",
+    "Rapid Fire"
+   ],
+   "bonus": "+1 Projectile",
+   "dmg_pct_skills": 60,
+   "dmg_pct_formulas": 55
+  },
+  {
+   "id": "Repulsion",
+   "from": [
+    "Tentacle",
+    "Pulse"
+   ],
+   "bonus": "Resilience",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": null
+  },
+  {
+   "id": "Impact Salvo",
+   "from": [
+    "Barrage Fire",
+    "Pulse"
+   ],
+   "bonus": "Attack Speed",
+   "dmg_pct_skills": 65,
+   "dmg_pct_formulas": null
+  },
+  {
+   "id": "Cosmic Nova",
+   "from": [
+    "Tentacle",
+    "Cosmic"
+   ],
+   "bonus": "XP + Size",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 150
+  },
+  {
+   "id": "Astral Clone",
+   "from": [
+    "Clone",
+    "Cosmic"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 450,
+   "dmg_pct_formulas": 350
+  },
+  {
+   "id": "Burst",
+   "from": [
+    "Orbit",
+    "Projectile"
+   ],
+   "bonus": "Damage",
+   "dmg_pct_skills": 150,
+   "dmg_pct_formulas": 150
+  },
+  {
+   "id": "Citadel",
+   "from": [
+    "Bastion",
+    "Aura"
+   ],
+   "bonus": "Size + Crit Chance",
+   "dmg_pct_skills": 200,
+   "dmg_pct_formulas": 200
+  },
+  {
+   "id": "Vortex",
+   "from": [
+    "Gravitation",
+    "Aura"
+   ],
+   "bonus": "Crit Damage",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 100
+  },
+  {
+   "id": "Stasis Field",
+   "from": [
+    "Bounce",
+    "Ring"
+   ],
+   "bonus": "Resilience",
+   "dmg_pct_skills": 150,
+   "dmg_pct_formulas": null
+  },
+  {
+   "id": "Sentinel",
+   "from": [
+    "Fleet",
+    "Orbit"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 400,
+   "dmg_pct_formulas": 400
+  },
+  {
+   "id": "Bar",
+   "from": [
+    "Tail",
+    "Breath"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 200,
+   "dmg_pct_formulas": 200
+  },
+  {
+   "id": "Cross",
+   "from": [
+    "Bar",
+    "Wings"
+   ],
+   "bonus": "Speed",
+   "dmg_pct_skills": 225,
+   "dmg_pct_formulas": 225
+  },
+  {
+   "id": "Cardinal",
+   "from": [
+    "Cross",
+    "Ray"
+   ],
+   "bonus": "Crit Chance",
+   "dmg_pct_skills": 250,
+   "dmg_pct_formulas": 250
+  },
+  {
+   "id": "Lightning Rod",
+   "from": [
+    "Fleet",
+    "Lightning"
+   ],
+   "bonus": "Crit Damage",
+   "dmg_pct_skills": 350,
+   "dmg_pct_formulas": 200
+  },
+  {
+   "id": "Storm",
+   "from": [
+    "Tentacle",
+    "Lightning"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 400,
+   "dmg_pct_formulas": 170
+  },
+  {
+   "id": "Laser",
+   "from": [
+    "Rapid Fire",
+    "Bar"
+   ],
+   "bonus": "Damage",
+   "dmg_pct_skills": 500,
+   "dmg_pct_formulas": 400
+  },
+  {
+   "id": "Knock",
+   "from": [
+    "Bounce",
+    "Pulse"
+   ],
+   "bonus": "XP",
+   "dmg_pct_skills": 50,
+   "dmg_pct_formulas": 50
+  },
+  {
+   "id": "Barrier",
+   "from": [
+    "Orbit",
+    "Alcoves"
+   ],
+   "bonus": "Resilience",
+   "dmg_pct_skills": 0,
+   "dmg_pct_formulas": null
+  },
+  {
+   "id": "Shooting Star",
+   "from": [
+    "Stars",
+    "Sharp Shot"
+   ],
+   "bonus": "Attack Speed",
+   "dmg_pct_skills": 85,
+   "dmg_pct_formulas": 65
+  },
+  {
+   "id": "Volley",
+   "from": [
+    "Projectile",
+    "Sharp Shot",
+    "Rapid Fire"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 70
+  },
+  {
+   "id": "Constellation",
+   "from": [
+    "Ray",
+    "Stars"
+   ],
+   "bonus": "XP",
+   "dmg_pct_skills": 100,
+   "dmg_pct_formulas": 120
+  },
+  {
+   "id": "Helios",
+   "from": [
+    "Wings",
+    "Ray"
+   ],
+   "bonus": "Speed",
+   "dmg_pct_skills": 225,
+   "dmg_pct_formulas": 225
+  },
+  {
+   "id": "Fractal",
+   "from": [
+    "Alcoves",
+    "Bounce",
+    "Lightning"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 350,
+   "dmg_pct_formulas": 350
+  },
+  {
+   "id": "Irradiation",
+   "from": [
+    "Radiation",
+    "Aura"
+   ],
+   "bonus": "Size + Damage",
+   "dmg_pct_skills": 175,
+   "dmg_pct_formulas": 175
+  },
+  {
+   "id": "Maelstrom",
+   "from": [
+    "Gravitation",
+    "Clone"
+   ],
+   "bonus": null,
+   "dmg_pct_skills": 350,
+   "dmg_pct_formulas": null
+  }
+ ]
+}

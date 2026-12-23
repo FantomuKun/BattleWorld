@@ -1,0 +1,1405 @@
+[
+ {
+  "id": "enemy_quark",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 1, swarm",
+  "file": "enemy_quark.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_gluon",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 1, fast",
+  "file": "enemy_gluon.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_neutrino",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 1, tank",
+  "file": "enemy_neutrino.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_proton",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 2, swarm",
+  "file": "enemy_proton.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_neutron",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 2, fast",
+  "file": "enemy_neutron.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_helium_nucleus",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 2, tank",
+  "file": "enemy_helium_nucleus.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "boss_alpha_particle",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 2; telegraph-taugliche Vorderseite",
+  "file": "boss_alpha_particle.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_hydrogen",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 3, swarm",
+  "file": "enemy_hydrogen.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_deuterium",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 3, fast",
+  "file": "enemy_deuterium.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_helium",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 3, swarm",
+  "file": "enemy_helium.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_lithium",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 3, tank",
+  "file": "enemy_lithium.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_carbon",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 4, swarm",
+  "file": "enemy_carbon.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_nitrogen",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 4, fast",
+  "file": "enemy_nitrogen.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_oxygen",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 4, swarm",
+  "file": "enemy_oxygen.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_iron",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 4, tank",
+  "file": "enemy_iron.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_water_molecule",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 5, swarm",
+  "file": "enemy_water_molecule.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_co2",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 5, fast",
+  "file": "enemy_co2.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_ammonia",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 5, swarm",
+  "file": "enemy_ammonia.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_ozone",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 5, tank",
+  "file": "enemy_ozone.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_glucose",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 6, swarm",
+  "file": "enemy_glucose.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_protein",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 6, fast",
+  "file": "enemy_protein.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_amino_acid",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 6, tank",
+  "file": "enemy_amino_acid.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "boss_dna",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 6; telegraph-taugliche Vorderseite",
+  "file": "boss_dna.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_ribosome",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 7, swarm",
+  "file": "enemy_ribosome.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_virus",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 7, fast",
+  "file": "enemy_virus.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_mitochondria",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 7, tank",
+  "file": "enemy_mitochondria.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_bacterium",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 8, swarm",
+  "file": "enemy_bacterium.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_red_blood_cell",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 8, fast",
+  "file": "enemy_red_blood_cell.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_cell",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 8, tank",
+  "file": "enemy_cell.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "boss_tardigrade",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 8; telegraph-taugliche Vorderseite",
+  "file": "boss_tardigrade.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "enemy_aphid",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 9, swarm",
+  "file": "enemy_aphid.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_ant",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 9, fast",
+  "file": "enemy_ant.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_ladybug",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 9, tank",
+  "file": "enemy_ladybug.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_tadpole",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 9, swarm",
+  "file": "enemy_tadpole.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_fry",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 9, fast",
+  "file": "enemy_fry.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_guppy",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 9, swarm",
+  "file": "enemy_guppy.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_goldfish",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 9, tank",
+  "file": "enemy_goldfish.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_mouse",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 10, swarm",
+  "file": "enemy_mouse.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_rat",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 10, fast",
+  "file": "enemy_rat.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_coral_snake",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 10, tank",
+  "file": "enemy_coral_snake.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_clownfish",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 10, swarm",
+  "file": "enemy_clownfish.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_barracuda",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 10, fast",
+  "file": "enemy_barracuda.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_moray_eel",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 10, swarm",
+  "file": "enemy_moray_eel.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_swordfish",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 10, tank",
+  "file": "enemy_swordfish.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_drone",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 11, swarm",
+  "file": "enemy_drone.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_soldier",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 11, fast",
+  "file": "enemy_soldier.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_officer",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 11, tank",
+  "file": "enemy_officer.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "boss_command_tank",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 11; telegraph-taugliche Vorderseite",
+  "file": "boss_command_tank.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_submarine_drone",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 11, swarm",
+  "file": "enemy_submarine_drone.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_autonomous_torpedo",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 11, fast",
+  "file": "enemy_autonomous_torpedo.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_assault_dinghy",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 11, tank",
+  "file": "enemy_assault_dinghy.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "boss_command_corvette",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 11; telegraph-taugliche Vorderseite",
+  "file": "boss_command_corvette.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_soldier_battalion",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 12, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_soldier_battalion.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_light_tank",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 12, fast",
+  "file": "enemy_light_tank.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_jet_fighter",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 12, tank",
+  "file": "enemy_jet_fighter.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_patrol_ships",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 12, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_patrol_ships.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_corvette",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 12, swarm",
+  "file": "enemy_corvette.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_submarine",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 12, tank",
+  "file": "enemy_submarine.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_light_tank_squadron",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 13, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_light_tank_squadron.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_heavy_tank",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 13, fast",
+  "file": "enemy_heavy_tank.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_fighter_squadron",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 13, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_fighter_squadron.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_stealth_bomber",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 13, tank",
+  "file": "enemy_stealth_bomber.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_frigates",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 13, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_frigates.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_destroyer",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 13, fast",
+  "file": "enemy_destroyer.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_flagship",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 13, tank",
+  "file": "enemy_flagship.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_fighter_armada",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 14, fast; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_fighter_armada.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_heavy_tank_squadron",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 14, tank; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_heavy_tank_squadron.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "boss_walker_colossus",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 14; telegraph-taugliche Vorderseite",
+  "file": "boss_walker_colossus.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_hunter_armada",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 14, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_hunter_armada.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_destroyer_fleet",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 14, fast; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_destroyer_fleet.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_armored_battleship",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 14, tank",
+  "file": "enemy_armored_battleship.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "boss_aircraft_carrier",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 14; telegraph-taugliche Vorderseite",
+  "file": "boss_aircraft_carrier.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "enemy_debris",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 15, swarm",
+  "file": "enemy_debris.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_star_fighter",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 15, fast",
+  "file": "enemy_star_fighter.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_defense_satellite",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.6,
+  "max_tris": 300,
+  "note": "Tier 15, swarm",
+  "file": "enemy_defense_satellite.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_orbital_station",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 15, tank",
+  "file": "enemy_orbital_station.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_star_fighter_squadron",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 16, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_star_fighter_squadron.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_void_cruiser",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 0.7,
+  "max_tris": 300,
+  "note": "Tier 16, fast",
+  "file": "enemy_void_cruiser.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_void_battleship",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 16, tank",
+  "file": "enemy_void_battleship.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "boss_moon",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 16; telegraph-taugliche Vorderseite",
+  "file": "boss_moon.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_void_fleet",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 17, fast; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_void_fleet.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_fortress_ship",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 17, tank",
+  "file": "enemy_fortress_ship.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_void_armada",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 18, swarm; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_void_armada.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_debris_field",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 18, fast; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_debris_field.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_fortress_fleet",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 18, tank; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_fortress_fleet.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "boss_earth",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 18; telegraph-taugliche Vorderseite",
+  "file": "boss_earth.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_asteroid_field",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 19, fast; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_asteroid_field.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_void_procession",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 19, tank; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_void_procession.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "boss_jupiter",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 19; telegraph-taugliche Vorderseite",
+  "file": "boss_jupiter.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_void_dominion",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.2,
+  "max_tris": 450,
+  "note": "Tier 20, fast; Formation aus vereinfachten Einzelmodellen",
+  "file": "enemy_void_dominion.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "enemy_war_moon",
+  "category": "enemy",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 300,
+  "note": "Tier 20, tank",
+  "file": "enemy_war_moon.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "boss_sun",
+  "category": "boss",
+  "owner": "blender1",
+  "size_m": 3.4,
+  "max_tris": 3000,
+  "note": "Boss Tier 20; telegraph-taugliche Vorderseite",
+  "file": "boss_sun.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "player_form_1",
+  "category": "player",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 2000,
+  "note": "Tier 1-4. Teilchen-Kern: glatte Leuchtkugel mit einem Ring. Kerndurchmesser immer 1,0 m",
+  "file": "player_form_1.glb"
+ },
+ {
+  "id": "player_form_2",
+  "category": "player",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 2000,
+  "note": "Tier 5-8. Molekuel/Zelle: Kern mit gebundenen Satellitenkugeln. Kerndurchmesser immer 1,0 m",
+  "file": "player_form_2.glb"
+ },
+ {
+  "id": "player_form_3",
+  "category": "player",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 2000,
+  "note": "Tier 9-14. Organismus: Kern mit Segmentpanzer. Kerndurchmesser immer 1,0 m",
+  "file": "player_form_3.glb"
+ },
+ {
+  "id": "player_form_4",
+  "category": "player",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 2000,
+  "note": "Tier 15-17. Raumkoerper: Kern mit Orbitalringen. Kerndurchmesser immer 1,0 m",
+  "file": "player_form_4.glb"
+ },
+ {
+  "id": "player_form_5",
+  "category": "player",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 2000,
+  "note": "Tier 18-20. Stern: Kern mit Korona-Zacken. Kerndurchmesser immer 1,0 m",
+  "file": "player_form_5.glb"
+ },
+ {
+  "id": "proj_basic",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.24,
+  "max_tris": 60,
+  "note": "kleine Kugel, weisser Rand als eigenes Farbband",
+  "file": "proj_basic.glb"
+ },
+ {
+  "id": "proj_orb",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.65,
+  "max_tris": 160,
+  "note": "Orbit-Kugel, weisser Rand",
+  "file": "proj_orb.glb"
+ },
+ {
+  "id": "proj_sharp",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.5,
+  "max_tris": 60,
+  "note": "schlanke Nadel, zeigt nach vorn",
+  "file": "proj_sharp.glb"
+ },
+ {
+  "id": "proj_bounce",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.4,
+  "max_tris": 100,
+  "note": "facettierte Kugel",
+  "file": "proj_bounce.glb"
+ },
+ {
+  "id": "proj_clone",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.8,
+  "max_tris": 80,
+  "note": "Quader mit weissen Kanten",
+  "file": "proj_clone.glb"
+ },
+ {
+  "id": "proj_fleet",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.45,
+  "max_tris": 60,
+  "note": "Dreiecks-Gleiter",
+  "file": "proj_fleet.glb"
+ },
+ {
+  "id": "proj_enemy",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.3,
+  "max_tris": 60,
+  "note": "dunkle Kugel mit hellem Kern (Bossschuss)",
+  "file": "proj_enemy.glb"
+ },
+ {
+  "id": "weapon_tentacle_segment",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 0.4,
+  "max_tris": 80,
+  "note": "aneinanderreihbares Segment",
+  "file": "weapon_tentacle_segment.glb"
+ },
+ {
+  "id": "weapon_bar",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 6.0,
+  "max_tris": 120,
+  "note": "Leuchtbalken, Pivot Mitte",
+  "file": "weapon_bar.glb"
+ },
+ {
+  "id": "weapon_shield_plate",
+  "category": "weapon",
+  "owner": "blender1",
+  "size_m": 1.0,
+  "max_tris": 80,
+  "note": "gebogene Platte fuer Bastion/Citadel",
+  "file": "weapon_shield_plate.glb"
+ },
+ {
+  "id": "pickup_xp_small",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.22,
+  "max_tris": 24,
+  "note": "Oktaeder grau-weiss, gelber Kern",
+  "file": "pickup_xp_small.glb"
+ },
+ {
+  "id": "pickup_xp_medium",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.3,
+  "max_tris": 32,
+  "note": "wie small, zwei Facettenringe",
+  "file": "pickup_xp_medium.glb"
+ },
+ {
+  "id": "pickup_xp_large",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.4,
+  "max_tris": 48,
+  "note": "voll gelb",
+  "file": "pickup_xp_large.glb"
+ },
+ {
+  "id": "pickup_heal",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.5,
+  "max_tris": 120,
+  "note": "weisses Plus mit gelbem Kern",
+  "file": "pickup_heal.glb"
+ },
+ {
+  "id": "pickup_magnet",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.6,
+  "max_tris": 160,
+  "note": "Hufeisen dunkel, Pole weiss/gelb",
+  "file": "pickup_magnet.glb"
+ },
+ {
+  "id": "pickup_chest",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.9,
+  "max_tris": 400,
+  "note": "Kiste dunkel mit gelben Baendern; Objekte base und lid getrennt, Lid-Pivot am Scharnier",
+  "file": "pickup_chest.glb"
+ },
+ {
+  "id": "pickup_orb_small",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.4,
+  "max_tris": 120,
+  "note": "Bonus-Orb",
+  "file": "pickup_orb_small.glb"
+ },
+ {
+  "id": "pickup_orb_big",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.9,
+  "max_tris": 240,
+  "note": "Bonus-Orb gross mit Ring",
+  "file": "pickup_orb_big.glb"
+ },
+ {
+  "id": "pickup_gear_matrix",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.6,
+  "max_tris": 160,
+  "note": "Ausruestungs-Drop: Wuerfelgitter",
+  "file": "pickup_gear_matrix.glb"
+ },
+ {
+  "id": "pickup_gear_core",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.6,
+  "max_tris": 160,
+  "note": "Ausruestungs-Drop: Kern",
+  "file": "pickup_gear_core.glb"
+ },
+ {
+  "id": "pickup_gear_heart",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.6,
+  "max_tris": 160,
+  "note": "Ausruestungs-Drop: Herz, abstrakt",
+  "file": "pickup_gear_heart.glb"
+ },
+ {
+  "id": "pickup_gear_element",
+  "category": "pickup",
+  "owner": "blender2",
+  "size_m": 0.6,
+  "max_tris": 160,
+  "note": "Ausruestungs-Drop: Hexagon",
+  "file": "pickup_gear_element.glb"
+ },
+ {
+  "id": "tile_a_micro",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 4.0,
+  "max_tris": 64,
+  "note": "Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0",
+  "file": "tile_a_micro.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "border_a_micro",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 4.0,
+  "max_tris": 200,
+  "note": "Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch",
+  "file": "border_a_micro.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "prop_membrane_fold",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_membrane_fold.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "prop_bubble_cluster",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_bubble_cluster.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "prop_fiber",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_fiber.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "prop_crystal",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_crystal.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "prop_spore",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_spore.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "prop_droplet",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_droplet.glb",
+  "band": "A_micro"
+ },
+ {
+  "id": "tile_b_world",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 4.0,
+  "max_tris": 64,
+  "note": "Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0",
+  "file": "tile_b_world.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "border_b_world",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 4.0,
+  "max_tris": 200,
+  "note": "Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch",
+  "file": "border_b_world.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "prop_rock",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_rock.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "prop_plant_tuft",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_plant_tuft.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "prop_coral",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_coral.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "prop_crate_stack",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_crate_stack.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "prop_buoy",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_buoy.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "prop_ruin_block",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_ruin_block.glb",
+  "band": "B_world"
+ },
+ {
+  "id": "tile_c_space",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 4.0,
+  "max_tris": 64,
+  "note": "Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0",
+  "file": "tile_c_space.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "border_c_space",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 4.0,
+  "max_tris": 200,
+  "note": "Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch",
+  "file": "border_c_space.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "prop_asteroid_small",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_asteroid_small.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "prop_asteroid_large",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_asteroid_large.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "prop_wreck_panel",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_wreck_panel.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "prop_dust_ring",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_dust_ring.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "prop_satellite_debris",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_satellite_debris.glb",
+  "band": "C_space"
+ },
+ {
+  "id": "prop_planetoid",
+  "category": "environment",
+  "owner": "blender2",
+  "size_m": 1.5,
+  "max_tris": 300,
+  "note": "Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch",
+  "file": "prop_planetoid.glb",
+  "band": "C_space"
+ }
+]
