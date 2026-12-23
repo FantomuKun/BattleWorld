@@ -84,6 +84,15 @@ Bis G2 liefert, nutzt G1 einfache Stubs in `dev/g1/stubs.js`, nicht in `src/`. U
 9. Welt → Bildschirm: Spieler immer in der Bildmitte. Wegen der 75°-Neigung ist die Vertikale um `sin(75°) = 0,966` gestaucht; `camera.js` exportiert `pixelsPerMetre`, G2 rechnet damit.
 10. `endergyPriceMul` in `src/config/progression.js`, Startwert **0,1** [S]. Referenzpreise bleiben in den Daten unverändert. Endgültiger Wert nach G1-11.
 
+### 3.3b Ergänzungen von G1 (bestätigt)
+1. `rng()` liefert [0,1); dazu `rng.next()`, `rng.range(a,b)`, `rng.int(n)`.
+2. `typeId` in Events ist der numerische Index in `src/data/enemies.json`.
+3. Der Boss belegt auch einen Platz in `run.enemies`, Index in `run.boss.index`. Der Index muss bei jedem swap-remove nachgeführt werden. HP-Balken und Gegnerzählung überspringen ihn; Freeze und Übergangs-Ghosts behandeln ihn gesondert. `loot.onKill` erhält beim Boss weiter `-1`.
+4. `index.html`: `#game` (Canvas), `#joy`/`#knob`, `#ui`. Canvas- und Joystick-CSS in `src/engine/engine.css` (G1).
+5. `game.requestDash()`, `game.setView(halfW, halfH)`. Dash-Balken: `run.player.dashCd`, `run.dashReady`.
+6. `createGame({ ..., deps })`: `deps` nur für Tests, Standard ist `src/progression/index.js`.
+7. Vite mit `appType: 'mpa'`: fehlende Dateien antworten mit 404.
+
 ### 3.4 Event-Bus (`src/core/bus.js`)
 `bus.on(type, fn) -> off`, `bus.emit(type, payload)`. Payloads sind wiederverwendete Objekte, Empfänger dürfen sie nicht speichern.
 
