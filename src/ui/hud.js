@@ -12,7 +12,8 @@ import { compact, clock, decimal } from './format.js';
 import { T, STAT, ENEMY, ATTACK, itemName, bonus } from './strings.js';
 
 const bandOf = (tier) => (tier <= 8 ? 0 : tier <= 14 ? 1 : 2);
-const RADAR = 9, RADAR_M = 3.1, RADAR_NEAR = 4.5;         // arrows, their distance to the player and the distance below which they hide (m)
+// Arrows to the nearest big orbs. They keep to a wide ring, so that the fight around the player stays free.
+const RADAR = 3, RADAR_M = 4.1, RADAR_NEAR = 4.5;         // arrows, ring radius and the distance below which an arrow hides (m)
 
 /** Row of the nine big orb bonuses: lit = collected. Used by the HUD, the card screen and the pause menu. */
 export function createOrbRow() {
@@ -61,7 +62,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
   const dashBar = h('div.dash-bar', null, el.fillDash, h('span', null, T.dash));
   const arrows = Array.from({ length: RADAR }, () => {
     const pointer = icon('ui-arrow', 'pointer'), stat = icon('stat-dmg'), dist = h('span'), tag = h('div.radar-tag', null, stat, dist), box = h('div.radar', { hidden: true }, pointer, tag);
-    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}\u00a0m`), hide: hiddenCell(box), ref: -1, angle: -999, place: -999 };
+    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}\u00a0m`), hide: hiddenCell(box), ref: -1, angle: -999, on: false };
   });
 
   const hud = h('div.hud', { hidden: true },
@@ -110,34 +111,47 @@ export function createHud(root, game, bus, meta, { onPause }) {
     el.foesB.replaceChildren(...before.map(foeRow)); el.foesB.hidden = before.length === 0;
   }
 
-  // The pointer turns to the true direction, its place on the ring makes room for the neighbours.
+  // The pointer turns to the true direction; neighbours make room for each other.
   // The tilt of 75 degrees squeezes the vertical axis by sin(75) = 0.966 (TECH_SPEC 3.3a, 9).
-  const radar = { angle: new Float64Array(RADAR), place: new Float64Array(RADAR), order: new Int32Array(RADAR), n: 0, rx: 0, ry: 0 };
+  const radar = { index: new Int32Array(RADAR), far: new Float64Array(RADAR), owner: new Int32Array(RADAR), angle: new Float64Array(RADAR), place: new Float64Array(RADAR), order: new Int32Array(RADAR), rx: 0, up: 0, down: 0 };
   function syncRadar(run) {
     const p = run.pickups, px = run.player.x, pz = run.player.z, R = radar;
-    const ring = Math.min(Math.max(RADAR_M * ppm, 100), viewHalf - 34), ry = Math.min(ring, viewH / 2 - 125), rx = ring + 2 * (ring - ry);     // above the slots on low screens, wider there instead
+    // up: below the enemy list, down: above the slots; the sides make up for a flat ring on low screens
+    const ring = Math.min(Math.max(RADAR_M * ppm, 100), viewHalf - 34), up = Math.min(ring, 132, viewH / 2 - 125), down = Math.min(ring, viewH / 2 - 125), rx = ring + 2 * (ring - down);
     let n = 0, changed = false;
-    if (rx !== R.rx || ry !== R.ry) { R.rx = rx; R.ry = ry; changed = true; for (let k = 0; k < RADAR; k++) arrows[k].place = -999; }
-    for (let i = 0; p && i < p.n && n < RADAR; i++) {
+    if (rx !== R.rx || up !== R.up || down !== R.down) { R.rx = rx; R.up = up; R.down = down; changed = true; }
+    for (let i = 0; p && i < p.n; i++) {                     // the nearest ones; an orb that has an arrow keeps it until another one is 1 m nearer
       if (p.kind[i] !== PICKUP.orbBig) continue;
-      const dx = p.x[i] - px, dz = p.z[i] - pz, d = Math.hypot(dx, dz);
+      const dx = p.x[i] - px, dz = p.z[i] - pz, d = Math.sqrt(dx * dx + dz * dz);
       if (d < RADAR_NEAR) continue;
-      const a = arrows[n], angle = Math.round(Math.atan2(dx, -dz * 0.966) * 57.2958 / 2) / 28.6479;     // steps of 2 degrees
-      a.hide(false); a.dist(Math.round(d));
-      if (a.ref !== p.ref[i]) { a.ref = p.ref[i]; a.stat.show(`stat-${ORB_STATS[a.ref]}`); }
-      if (R.angle[n] !== angle) { R.angle[n] = angle; changed = true; }
-      n++;
+      let key = d;
+      for (let k = 0; k < RADAR; k++) if (arrows[k].on && arrows[k].ref === p.ref[i]) key = d - 1;
+      if (n === RADAR && key >= R.far[n - 1]) continue;
+      let k = n < RADAR ? n++ : n - 1;
+      for (; k > 0 && R.far[k - 1] > key; k--) { R.far[k] = R.far[k - 1]; R.index[k] = R.index[k - 1]; }
+      R.far[k] = key; R.index[k] = i;
     }
-    for (let k = n; k < RADAR; k++) arrows[k].hide(true);
-    if (!changed && n === R.n) return;
-    R.n = n;
-    spread(n, R.angle, R.order, R.place, rx, ry);
-    for (let k = 0; k < n; k++) {
-      const a = arrows[k], place = R.place[k], x = Math.sin(place), y = -Math.cos(place);
-      if (a.angle !== R.angle[k]) { a.angle = R.angle[k]; a.pointer.style.transform = `rotate(${(a.angle * 57.2958).toFixed(0)}deg)`; }
-      if (a.place === place) continue;
-      a.place = place;
-      a.box.style.transform = `translate(${(x * rx).toFixed(1)}px, ${(y * ry).toFixed(1)}px)`;
+    R.owner.fill(-1);                                        // every orb keeps its arrow, new ones take what is free
+    for (let k = 0; k < n; k++) for (let o = 0; o < RADAR; o++) if (R.owner[o] < 0 && arrows[o].on && arrows[o].ref === p.ref[R.index[k]]) { R.owner[o] = R.index[k]; R.index[k] = -1; break; }
+    for (let k = 0; k < n; k++) for (let o = 0; o < RADAR && R.index[k] >= 0; o++) if (R.owner[o] < 0) { R.owner[o] = R.index[k]; R.index[k] = -1; }
+    let c = 0;                                               // angle, place: one entry per visible arrow, in the order of the arrows
+    for (let o = 0; o < RADAR; o++) {
+      const a = arrows[o], i = R.owner[o], on = i >= 0;
+      if (a.on !== on) { a.on = on; a.hide(!on); changed = true; }
+      if (!on) continue;
+      const dx = p.x[i] - px, dz = p.z[i] - pz, angle = Math.round(Math.atan2(dx, -dz * 0.966) * 57.2958 / 2) / 28.6479;     // steps of 2 degrees
+      a.dist(Math.round(Math.sqrt(dx * dx + dz * dz)));
+      if (a.ref !== p.ref[i]) { a.ref = p.ref[i]; a.stat.show(`stat-${ORB_STATS[a.ref]}`); }
+      if (a.angle !== angle) { a.angle = angle; a.pointer.style.transform = `rotate(${(angle * 57.2958).toFixed(0)}deg)`; changed = true; }
+      R.angle[c++] = angle;
+    }
+    if (!changed) return;
+    spread(c, R.angle, R.order, R.place, rx, up);
+    for (let o = 0, k = 0; o < RADAR; o++) {
+      const a = arrows[o];
+      if (!a.on) continue;
+      const place = R.place[k++], x = Math.sin(place), y = -Math.cos(place);
+      a.box.style.transform = `translate(${(x * rx).toFixed(1)}px, ${(y * (y < 0 ? up : down)).toFixed(1)}px)`;
       a.tag.style.transform = `translate(-50%, -50%) translate(${(-x * TAG.inX).toFixed(1)}px, ${(-y * TAG.inY).toFixed(1)}px)`;
     }
   }

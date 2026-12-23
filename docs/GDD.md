@@ -126,7 +126,9 @@ Erster Run endet um Tier 3–5 (vereinzelt 2). Tier-8-Boss nach etwa 5–8 Runs,
 
 **Schonphase in Tier 1:** In den ersten 30 s eines Runs liegt mindestens 1 s zwischen zwei Kontakttreffern. Start mit 8 Gegnern, das Limit wächst um 0,5 pro Sekunde, Fast ab 5 s, Tank ab 12 s. Wer stillsteht, überlebt im Median mindestens 20 s, nie unter 12 s.
 
-**HP-Kurve:** Gegner-HP = Daten × `hpMul[tier]`, Bosse zusätzlich × `bossHpMul[tier]` (`src/config/game.js`). Kontaktradius der Bosse = 0,75 × Trefferradius. Leech heilt nie nach einem tödlichen Treffer.
+**HP-Kurve:** Gegner-HP = Daten × `hpMul[tier]`, Bosse zusätzlich × `bossHpMul[tier]` (`src/config/game.js`). Kontaktradius der Bosse = 0,75 × Trefferradius. Leech heilt nie nach einem tödlichen Treffer. Fallen Spieler und Boss im selben Schritt, zählt in T20 der Sieg, in allen anderen Tiers der Tod.
+
+**Umrüsten in der Pause:** Der Lebensanteil bleibt gleich (10 % bleiben 10 %). Level, Karten und im Run gefundene Ausrüstung füllen das zusätzliche Leben auf.
 
 ## 6. Art Bible
 

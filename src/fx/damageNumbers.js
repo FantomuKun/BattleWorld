@@ -28,7 +28,7 @@ export function createDamageNumbers(scene, max = 900) {
   const b = new InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(DynamicDrawUsage);             // offset, gold, size
   geo.setAttribute('aData', a); geo.setAttribute('aStyle', b); geo.instanceCount = max;
   const material = new ShaderMaterial({
-    uniforms: { map: { value: map }, uTime: { value: 0 }, uGlyphs: { value: GLYPHS.length },
+    uniforms: { map: { value: map }, uTime: { value: 0 }, uAlpha: { value: 1 }, uGlyphs: { value: GLYPHS.length },
       uWhite: { value: new Color('#FFFFFF') }, uGold: { value: new Color('#F7D358') } },
     transparent: true, depthTest: false, depthWrite: false,
     vertexShader: `attribute vec4 aData; attribute vec3 aStyle; uniform float uTime, uGlyphs; varying vec2 vUv; varying float vA, vGold;
@@ -40,9 +40,9 @@ export function createDamageNumbers(scene, max = 900) {
         mv.xy += (position.xy + vec2(aStyle.x, 0.0)) * aStyle.z * pop + vec2(0.0, 0.5 + age);
         gl_Position = (age < 0.0 || age > ${LIFE.toFixed(2)}) ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;
       }`,
-    fragmentShader: `uniform sampler2D map; uniform vec3 uWhite, uGold; varying vec2 vUv; varying float vA, vGold;
+    fragmentShader: `uniform sampler2D map; uniform float uAlpha; uniform vec3 uWhite, uGold; varying vec2 vUv; varying float vA, vGold;
       void main() {
-        vec4 t = texture2D(map, vUv); if (t.a * vA < 0.02) discard;
+        vec4 t = texture2D(map, vUv); t.a *= uAlpha; if (t.a * vA < 0.02) discard;
         gl_FragColor = vec4(mix(uWhite, uGold, vGold) * t.r, t.a * vA);
         #include <colorspace_fragment>
       }`,
@@ -66,6 +66,8 @@ export function createDamageNumbers(scene, max = 900) {
       }
       dirty = true; last = time;
     },
+    /** Moves the opacity of all numbers towards the given value within 0.15 s. */
+    fade(to, dt) { const u = material.uniforms.uAlpha, d = dt / 0.15; u.value += Math.max(-d, Math.min(d, to - u.value)); },
     sync(time) {
       material.uniforms.uTime.value = time;
       mesh.visible = time - last <= LIFE;
