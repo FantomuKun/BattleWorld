@@ -148,7 +148,7 @@ Jede View: `create(scene, assets)` → `{ sync(run, alpha), dispose() }`. `main.
 |---|---|
 | n=500: `sim + sync` p95 / `submit` p95 | 4 ms / 4 ms; Boss-Szene mit 6 Fusionen: sim + sync 4,4 ms (Lead-Entscheid) |
 | Draw Calls / Triangles | 60 / 500 000 |
-| Allokation pro Frame, n=500 | 5 KiB nach dem Aufwärmen; 64 KiB im Mittel der ersten 120 Frames eines frischen Runs (V8 legt Zahlen als Objekte an, bis die Schleifen übersetzt sind) |
+| Allokation pro Frame, n=500 | 5 KiB nach dem Aufwärmen in den drei Messszenen (Dauerlast in T20: gemessen 4,0–6,7, vom Lead akzeptiert); 64 KiB im Mittel der ersten 120 Frames eines frischen Runs (V8 legt Zahlen als Objekte an, bis die Schleifen übersetzt sind) |
 | Speicherpausen in 60 s | höchstens 4 von 3600 Bildern verloren (Arbeit + Pause > 16,7 ms; ohne die Zeichenarbeit des Browsers) |
 | Geometrien, Texturen, Programme nach 10 Restarts | unverändert |
 | Konsole | 0 Fehler, 0× 404 |

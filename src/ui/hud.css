@@ -2,6 +2,8 @@
 .hud .column { position: absolute; left: 50%; width: min(100vw - var(--left) - var(--right), 560px); transform: translateX(-50%); padding: 0 var(--gap); display: flex; flex-direction: column; gap: calc(var(--u) * 8); }
 .hud .top { top: max(calc(var(--top) + 6px), calc(var(--u) * 40)); }
 .hud .bottom { bottom: max(calc(var(--bottom) + 6px), calc(var(--u) * 30)); }
+/* inert: a screen is open and shines through, hints wait below it until it closes */
+.hud[inert] .toasts { visibility: hidden; } #ui .hud[inert] .toast { animation-play-state: paused; }
 /* outlined text on the open field */
 .hud :is(.labels, .levels, .fact, .wallet, .stats, .hp-bar span, .dash-bar span) { -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; white-space: nowrap; }
 .row { display: flex; align-items: center; gap: calc(var(--u) * 14); }

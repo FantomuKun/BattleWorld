@@ -11,6 +11,7 @@ import { h, icon, attackIcon, textCell, barCell, flagCell, hiddenCell } from './
 import { compact, clock, decimal } from './format.js';
 import { T, STAT, ENEMY, ATTACK, itemName, bonus } from './strings.js';
 
+const HINT_MS = 2400;                                    // as long as the animation in base.css
 const bandOf = (tier) => (tier <= 8 ? 0 : tier <= 14 ? 1 : 2);
 
 /** Row of the nine big orb bonuses: lit = collected. Used by the HUD, the card screen and the pause menu. */
@@ -106,11 +107,20 @@ export function createHud(root, game, bus, meta, { onPause }) {
     el.foesB.replaceChildren(...before.map(foeRow)); el.foesB.hidden = before.length === 0;
   }
 
+  // Hints stand still while a screen is open (hud.css hides them and stops their animation) and show for the rest of their time afterwards.
+  let hints = [], held = false;                          // oldest first: { node, left (ms), since, timer }
+  const count = (hint) => { hint.since = performance.now(); hint.timer = setTimeout(drop, hint.left, hint); };
+  function drop(hint) { clearTimeout(hint.timer); hint.node.remove(); hints = hints.filter((x) => x !== hint); }
+  function holdHints(on) {
+    if (on === held) return;
+    held = on;
+    for (const hint of hints) if (on) { clearTimeout(hint.timer); hint.left -= performance.now() - hint.since; } else count(hint);
+  }
   function toast(text) {
-    const node = h('p.toast', null, text);
-    el.toasts.append(node);
-    while (el.toasts.childElementCount > 3) el.toasts.firstChild.remove();
-    setTimeout(() => node.remove(), 2400);
+    const hint = { node: h('p.toast', null, text), left: HINT_MS, since: 0, timer: 0 };
+    el.toasts.append(hint.node); hints.push(hint);
+    if (hints.length > 3) drop(hints[0]);
+    if (!held) count(hint);
   }
 
   const off = [
@@ -120,7 +130,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
       else if (e.kind === 'gear') { const name = itemName(getItem(e.item)); toast(e.duplicate ? T.duplicate(name) : T.newGear(name)); } else if (e.kind === 'magnet') toast(T.magnet);
     }),
     bus.on('playerHit', () => { hpBar.classList.remove('hit'); requestAnimationFrame(() => hpBar.classList.add('hit')); }),
-    bus.on('runStart', () => { gained = 0; el.toasts.replaceChildren(); freezeSeen = holdSeen = false; shown.tier = -1; }),
+    bus.on('runStart', () => { gained = 0; hints.forEach(drop); freezeSeen = holdSeen = false; shown.tier = -1; }),
   ];
 
   function resize(run) {
@@ -131,7 +141,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
 
   return {
     el: hud, toast, radar,
-    setInert(on) { hud.inert = on; },
+    setInert(on) { hud.inert = on; holdHints(on); },
     sync(run) {
       const idle = run.phase === 'idle';
       set.hidden(idle);
@@ -167,7 +177,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
       set.freezeOff(run.charges.freeze <= 0 && run.freezeT <= 0); set.holdOff(run.charges.hold <= 0 && run.holdT <= 0);
       set.freezeText(Math.ceil(run.freezeT)); set.holdText(Math.ceil(run.holdT));
     },
-    dispose() { off.forEach((f) => f()); hud.remove(); removeEventListener('resize', onResize); },
+    dispose() { off.forEach((f) => f()); hints.forEach(drop); hud.remove(); removeEventListener('resize', onResize); },
   };
 }
 

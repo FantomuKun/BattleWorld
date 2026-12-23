@@ -88,6 +88,37 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
   });
   console.log(JSON.stringify(r)); assert.ok(r.spawned > 20); assert.equal(r.crossing, 0); assert.ok(r.onBoss >= 1 && r.onBoss <= 2, `${r.onBoss} numbers on the boss at once`); assert.ok(r.warn < 0.4 && r.calm === 1, JSON.stringify(r)); await page.close();
 }
+{ // hints of the HUD: none shows while a screen is open, not even while it fades in; the rest of their 2.4 s follows afterwards, a finished run drops them
+  for (const mode of ['normal', 'option', 'system']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: mode === 'system' ? 'reduce' : 'no-preference' }); page.on('pageerror', (e) => log.push(e.stack)); await page.goto(`${url}/?seed=5`); await page.waitForFunction(() => window.__test, null, { timeout: 60000 });
+    if (mode === 'option') { await page.click('text=Optionen'); await page.click('.option:has([data-option=reduceFx])'); await page.keyboard.press('Escape'); }
+    await page.evaluate(() => {                              // per frame: which hints can be seen, and is a screen open?
+      window.seen = {}; window.under = []; let last = performance.now();
+      const look = (now) => { const open = __test.ui.screens.top()?.name; for (const e of document.querySelectorAll('.hud .toast')) if (e.checkVisibility({ visibilityProperty: true })) { if (open) under.push(`${open}: ${e.textContent}`); else seen[e.textContent] = (seen[e.textContent] ?? 0) + now - last; } last = now; requestAnimationFrame(look); }; requestAnimationFrame(look);
+    });
+    const hint = (stat) => page.evaluate((stat) => __test.bus.emit('pickup', { kind: 'orbBig', stat, value: 2 }), stat), hints = () => page.evaluate(() => [...document.querySelectorAll('.hud .toast')].map((e) => e.textContent)), top = (name) => page.waitForFunction((n) => (__test.ui.screens.top()?.name ?? '') === n, name);
+    const FIRST = 'Größe +2\u00a0%', LATE = 'Schaden +2\u00a0%';
+    const cases = {
+      card: [() => { __test.finishTier(); }, 'choice', () => page.keyboard.press('Digit1')],
+      chest: [() => { __test.bus.emit('pickup', { kind: 'chest' }); }, 'choice', () => page.keyboard.press('Digit1')],
+      pause: [null, 'pause', async () => { await page.click('[data-screen=pause] >> text=Optionen'); await top('options'); await page.waitForTimeout(100); await page.keyboard.press('Escape'); await top('pause'); await page.keyboard.press('Escape'); }],
+      dead: [() => { __test.run.player.hp = 0; }, 'results', null],
+      won: [() => { __test.toTier(20); __test.finishTier(); }, 'results', null],
+    };
+    for (const [name, [open, screen, close]] of Object.entries(cases)) {
+      await page.evaluate(() => { const T = __test, d = T.game._systems.director; T.ui.screens.clear(); T.god = true; T.start('Orbit'); d.step = () => {}; d.clearEnemies(); T.run.pickups.clear(); window.seen = {}; window.under = []; });
+      await hint('size'); await page.waitForTimeout(600); if (open) await page.evaluate(open); else await page.keyboard.press('Escape'); await top(screen);
+      await hint('dmg'); await page.waitForTimeout(500); await page.screenshot({ path: `${dir}/hint-${name}-${mode}.png` }); await page.waitForTimeout(2300);
+      assert.deepEqual(await page.evaluate(() => [...new Set(under)]), [], `${name}, ${mode}: hints under the open screen`);
+      if (!close) { await page.evaluate(() => __test.start('Orbit')); await page.waitForTimeout(100); assert.deepEqual(await hints(), [], `${name}, ${mode}: the new run starts without old hints`); continue; }
+      const before = (await page.evaluate(() => seen))[FIRST]; await close(); await top(''); await page.waitForTimeout(300); assert.deepEqual((await hints()).filter((t) => t === FIRST || t === LATE), [FIRST, LATE], `${name}, ${mode}: hints come back`); await page.screenshot({ path: `${dir}/hint-${name}-${mode}-after.png` });
+      await page.waitForTimeout(2500); const { seen, under, left } = await page.evaluate(() => ({ seen: window.seen, under: window.under, left: document.querySelectorAll('.hud .toast').length }));
+      assert.deepEqual(under, []); assert.equal(left, 0, 'the hints go away again'); assert.ok(before > 400 && before < 1200, `${before} ms before the screen`); for (const t of [FIRST, LATE]) assert.ok(Math.abs(seen[t] - 2400) < 250, `${name}, ${mode}: ${t} was visible for ${seen[t]} ms`);
+      console.log(`hints, ${name}, ${mode}: ${Math.round(seen[FIRST])} ms (${Math.round(before)} before the screen), raised under the screen ${Math.round(seen[LATE])} ms`);
+    }
+    await page.close();
+  }
+}
 { // the real pause menu at 10 % health: changing gear never heals, in either order; a paid upgrade fills up only what it adds
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); page.on('pageerror', (e) => log.push(e.stack)); await page.goto(`${url}/?seed=5`); await page.waitForFunction(() => window.__test, null, { timeout: 60000 });
   const state = () => page.evaluate(() => { const { run, meta } = __test; return { hp: run.player.hp, max: run.stats.maxHp, paused: run.paused, heart: meta.data.equipped.heart, matter: meta.data.matter, endergy: meta.data.endergy }; });
