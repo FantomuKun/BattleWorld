@@ -170,7 +170,7 @@ Rollen müssen ohne Farbe erkennbar sein: Swarm kompakt-rund, Fast länglich mit
 - **Formwechsel** bei Tier 5, 9, 15, 18 (`player_form_1..5`): Kern flasht weiß, alte Form implodiert, neue wächst elastisch auf 1,0 m (Overshoot 1,25). Bildschirmgröße bleibt gleich.
 
 ### 6.7 Arena
-160 × 160 m, Spieler startet mittig, Grenze aus `border_*`-Segmenten. Kacheln und Deko wechseln pro Band. Deko hat keine Kollision.
+160 × 160 m, Spieler startet mittig, Grenze aus `border_*`-Segmenten. Der Boden ist der Hintergrund-Shader; `tile_*` liegt als durchscheinendes Relief (Deckkraft 0,25) darüber. Kacheln und Deko wechseln pro Band. Deko hat keine Kollision.
 
 ### 6.8 Feedback
 Treffer: 60 ms Weiß-Flash, Scale-Punch 1,15, Knockback 0,15 m. Tod: 4–6 Splitter, 0,3 s. Damage Numbers `11.1k` in Weiß mit dunkler Kontur, Crit größer und gelb. Level-Up: „+N Level“ neben der Levelanzeige. Kein Vollbild-Blitz, Option „Effekte reduzieren“.

@@ -2,7 +2,7 @@
 
 > Generiert mit `python3 tools/docs/build_specs.py`, nicht von Hand ändern. Maschinenlesbar: `docs/spec/assets.json`.
 
-**Gilt für alle Assets:** 1 BU = 1 m. Maß = größte Ausdehnung in der Draufsicht (Toleranz ±10 %). Vorderseite −Y in Blender (= +Z in three.js). Origin auf der Körperachse, tiefster Punkt Z = 0. Transforms angewendet. Ein Material mit Vertex Colors, Normals exportiert, keine Texturen. Dateiname = Objektname = ID. Tris ist die harte Obergrenze. Farben nur aus der Palette im GDD, Abschnitt 6.
+**Gilt für alle Assets:** 1 BU = 1 m. Maß = größte Ausdehnung in der Draufsicht (Toleranz ±10 %). Vorderseite −Y in Blender (= +Z in three.js). Origin auf der Körperachse, tiefster Punkt Z = 0. Transforms angewendet. Höchstens zwei Mesh-Objekte: `body` (opak) und optional `shell` (durchscheinend, eine Farbe); Truhe: `base` und `lid`. Je Objekt ein Material mit Vertex Colors, Normals exportiert, keine Texturen. Dateiname = ID. Tris ist die harte Obergrenze über alle Objekte. Farben nur aus der Palette im GDD, Abschnitt 6.
 
 Ausnahmen beim Pivot: `weapon_bar` Mitte, `proj_*` Körpermitte, `tile_*` Oberkante bei Z ≤ 0.
 
@@ -136,7 +136,7 @@ Ausnahmen beim Pivot: `weapon_bar` Mitte, `proj_*` Körpermitte, `tile_*` Oberka
 | `pickup_gear_core` | pickup | – | 0.6 | 160 | Ausruestungs-Drop: Kern |
 | `pickup_gear_heart` | pickup | – | 0.6 | 160 | Ausruestungs-Drop: Herz, abstrakt |
 | `pickup_gear_element` | pickup | – | 0.6 | 160 | Ausruestungs-Drop: Hexagon |
-| `tile_a_micro` | environment | A_micro | 4.0 | 64 | Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0 |
+| `tile_a_micro` | environment | A_micro | 4.0 | 64 | Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0 |
 | `border_a_micro` | environment | A_micro | 4.0 | 200 | Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch |
 | `prop_membrane_fold` | environment | A_micro | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_bubble_cluster` | environment | A_micro | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
@@ -144,7 +144,7 @@ Ausnahmen beim Pivot: `weapon_bar` Mitte, `proj_*` Körpermitte, `tile_*` Oberka
 | `prop_crystal` | environment | A_micro | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_spore` | environment | A_micro | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_droplet` | environment | A_micro | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
-| `tile_b_world` | environment | B_world | 4.0 | 64 | Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0 |
+| `tile_b_world` | environment | B_world | 4.0 | 64 | Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0 |
 | `border_b_world` | environment | B_world | 4.0 | 200 | Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch |
 | `prop_rock` | environment | B_world | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_plant_tuft` | environment | B_world | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
@@ -152,7 +152,7 @@ Ausnahmen beim Pivot: `weapon_bar` Mitte, `proj_*` Körpermitte, `tile_*` Oberka
 | `prop_crate_stack` | environment | B_world | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_buoy` | environment | B_world | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_ruin_block` | environment | B_world | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
-| `tile_c_space` | environment | C_space | 4.0 | 64 | Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0 |
+| `tile_c_space` | environment | C_space | 4.0 | 64 | Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0 |
 | `border_c_space` | environment | C_space | 4.0 | 200 | Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch |
 | `prop_asteroid_small` | environment | C_space | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |
 | `prop_asteroid_large` | environment | C_space | 1.5 | 300 | Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch |

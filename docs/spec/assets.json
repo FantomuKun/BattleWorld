@@ -1168,7 +1168,7 @@
   "owner": "blender2",
   "size_m": 4.0,
   "max_tris": 64,
-  "note": "Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0",
+  "note": "Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0",
   "file": "tile_a_micro.glb",
   "band": "A_micro"
  },
@@ -1248,7 +1248,7 @@
   "owner": "blender2",
   "size_m": 4.0,
   "max_tris": 64,
-  "note": "Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0",
+  "note": "Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0",
   "file": "tile_b_world.glb",
   "band": "B_world"
  },
@@ -1328,7 +1328,7 @@
   "owner": "blender2",
   "size_m": 4.0,
   "max_tris": 64,
-  "note": "Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0",
+  "note": "Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0",
   "file": "tile_c_space.glb",
   "band": "C_space"
  },

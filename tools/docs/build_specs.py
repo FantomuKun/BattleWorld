@@ -55,7 +55,7 @@ for i, s, tr, n in [('pickup_xp_small', .22, 24, 'Oktaeder grau-weiss, gelber Ke
 for band, ps in {'A_micro': ['membrane_fold', 'bubble_cluster', 'fiber', 'crystal', 'spore', 'droplet'],
                  'B_world': ['rock', 'plant_tuft', 'coral', 'crate_stack', 'buoy', 'ruin_block'],
                  'C_space': ['asteroid_small', 'asteroid_large', 'wreck_panel', 'dust_ring', 'satellite_debris', 'planetoid']}.items():
-    add(f'tile_{band.lower()}', 'environment', 'blender2', 4.0, 64, 'Kachel 4x4 m, nahtlos in X/Y, Relief max. 0,1 m, Oberkante Z<=0', band)
+    add(f'tile_{band.lower()}', 'environment', 'blender2', 4.0, 64, 'Offenes Relief-Ornament auf 4x4 m, nahtlos in X/Y, keine geschlossene Flaeche (Hintergrund-Shader bleibt sichtbar), flach, Oberkante Z<=0', band)
     add(f'border_{band.lower()}', 'environment', 'blender2', 4.0, 200, 'Grenzsegment 4 m lang, kachelbar, max. 1,2 m hoch', band)
     for p in ps: add(f'prop_{p}', 'environment', 'blender2', 1.5, 300, 'Deko ohne Kollision, dunkler/heller als Gegner-Kontrast, max. 0,6 m hoch', band)
 
@@ -67,12 +67,15 @@ while grew:
         if f['id'] not in have and all(x in have for x in f['from']): have.add(f['id']); fus.append(f); grew = True
 json.dump(enemies, open(f'{OUT}/enemies.json', 'w'), indent=1); json.dump(list(assets.values()), open(f'{OUT}/assets.json', 'w'), indent=1, ensure_ascii=False)
 json.dump(dict(base=base, fusions=fus), open(f'{OUT}/attacks.json', 'w'), indent=1)
+SRC = os.path.join(R, 'src/data'); os.makedirs(SRC, exist_ok=True)   # runtime copies for the game
+for n, d in (('enemies', enemies), ('assets', [{k: a[k] for k in ('id', 'category', 'size_m', 'file')} for a in assets.values()]), ('attacks', dict(base=base, fusions=fus))):
+    json.dump(d, open(f'{SRC}/{n}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 
 cnt = collections.Counter((a['owner'], a['category']) for a in assets.values())
 md = ['# Asset-Liste v1 (Tier 1–20)', '', '> Generiert mit `python3 tools/docs/build_specs.py`, nicht von Hand ändern. Maschinenlesbar: `docs/spec/assets.json`.', '',
  '**Gilt für alle Assets:** 1 BU = 1 m. Maß = größte Ausdehnung in der Draufsicht (Toleranz ±10 %). Vorderseite −Y in Blender (= +Z in three.js). '
- 'Origin auf der Körperachse, tiefster Punkt Z = 0. Transforms angewendet. Ein Material mit Vertex Colors, Normals exportiert, keine Texturen. '
- 'Dateiname = Objektname = ID. Tris ist die harte Obergrenze. Farben nur aus der Palette im GDD, Abschnitt 6.', '',
+ 'Origin auf der Körperachse, tiefster Punkt Z = 0. Transforms angewendet. Höchstens zwei Mesh-Objekte: `body` (opak) und optional `shell` (durchscheinend, eine Farbe); Truhe: `base` und `lid`. Je Objekt ein Material mit Vertex Colors, Normals exportiert, keine Texturen. '
+ 'Dateiname = ID. Tris ist die harte Obergrenze über alle Objekte. Farben nur aus der Palette im GDD, Abschnitt 6.', '',
  'Ausnahmen beim Pivot: `weapon_bar` Mitte, `proj_*` Körpermitte, `tile_*` Oberkante bei Z ≤ 0.', '', f'**Summe: {len(assets)} Assets** – ' + ', '.join(f'{o}/{c}: {n}' for (o, c), n in sorted(cnt.items())), '']
 for o, title in (('blender1', 'Blender-Agent 1: Charakter, Gegner, Bosse, Waffen'), ('blender2', 'Blender-Agent 2: Umgebung und Loot')):
     md += [f'## {title}', '', '| ID | Kategorie | Band | Maß (m) | Max. Tris | Vorgabe |', '|---|---|---|---|---|---|']
