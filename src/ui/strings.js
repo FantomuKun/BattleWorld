@@ -1,13 +1,15 @@
-// Every text the player can read. German.
+// Every text the player can read. German: decimal comma, protected space before % and units.
+import { decimal } from './format.js';
+
 export const T = {
   title: 'BattleWorld', tagline: 'Vom Teilchen zur Sonne',
   loading: 'Welt wird geladen', loadingDone: 'Bereit',
   start: 'Start', entity: 'Entität', endergy: 'Endergy', matter: 'Materie', options: 'Optionen', back: 'Zurück', again: 'Nochmal', menu: 'Hauptmenü',
   tier: (n) => `Tier ${n}`, boss: (name) => `BOSS: ${name}`, level: (n) => `Lv. ${n}`, levelGain: (n) => `+${n} Lv.`, bossTag: 'BOSS',
   band: ['Mikrokosmos', 'Lebenswelt', 'Weltraum'], path: { sea: 'Meer', land: 'Land' },
-  enrage: (f) => `Zorn ×${f}`, holding: (s) => `Halten ${s} s`,
+  enrage: (f) => `Zorn ×${f}`, holding: (s) => `Halten ${s} s`,
   hp: 'HP', dmg: 'DMG', freeze: 'Frost', hold: 'Halten', dash: 'DASH',
-  freezeHint: 'Frost: friert alle Gegner außer Bossen 5 s ein (Q)', holdHint: 'Halten: stoppt Tier-Balken und Zorn für 20 s (E)', dashHint: 'Dash (Leertaste)',
+  freezeHint: 'Frost: friert alle Gegner außer Bossen 5 s ein (Q)', holdHint: 'Halten: stoppt Tier-Balken und Zorn für 20 s (E)', dashHint: 'Dash (Leertaste)',
   pauseHint: 'Pause (Esc)', foesHint: 'Gegnerliste ein- oder ausblenden', emptySlot: 'Freier Attacken-Platz', slots: 'Attacken',
   orbs: 'Große Boni', orbHave: 'eingesammelt', orbMissing: 'fehlt noch', playerHp: 'Lebenspunkte', tierProgress: 'Tier-Fortschritt', xpProgress: 'Erfahrung bis zum nächsten Level',
   // choice
@@ -25,7 +27,7 @@ export const T = {
   chooseGear: (slot) => `${slot} wählen`, takeOff: 'Ablegen', noItems: 'Noch nichts gefunden', dropsFrom: (name, tier) => `Fundort: ${name}, Tier ${tier}`,
   // shops
   owned: (l, max) => `${l}/${max}`, soldOut: 'Voll', buyFor: (price, unit) => `Kaufen für ${price} ${unit}`,
-  endergyIntro: 'Endergy gibt es für Bosse und doppelte Funde.', matterIntro: 'Jede Stufe erhöht den Hauptwert um 2%.',
+  endergyIntro: 'Endergy gibt es für Bosse und doppelte Funde.', matterIntro: 'Jede Stufe erhöht den Hauptwert um 2 %.',
   repeatTitle: 'Endlos-Verbesserungen', next: 'danach',
   // options
   reduceFx: 'Effekte reduzieren', reduceFxHint: 'Weniger Partikel, ruhigere Übergänge', quality: 'Grafikqualität', qualities: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch' },
@@ -40,6 +42,8 @@ export const T = {
 
 export const STAT = { atk: 'ATK', hp: 'HP', def: 'DEF', lck: 'LCK', dmg: 'Schaden', atkSpeed: 'Angriffstempo', size: 'Größe', crit: 'Kritische Treffer', critDmg: 'Kritischer Schaden',
   resilience: 'Widerstand', life: 'Leben', xp: 'Erfahrung', moveSpeed: 'Lauftempo', projectiles: 'Projektile', leech: 'Lebensraub', matter: 'Materie', endergy: 'Endergy', loot: 'Fundchance' };
+/** 'Schaden +12,5 %', '+1 Projektil', '+2 Projektile' */
+export const bonus = (stat, value) => (stat === 'projectiles' ? `+${decimal(value)} ${value === 1 ? 'Projektil' : 'Projektile'}` : `${STAT[stat]} +${decimal(value)}\u00a0%`);
 export const STAT_SHORT = { atkSpeed: 'TEMPO', crit: 'KRIT', critDmg: 'K.DMG', dmg: 'DMG', resilience: 'WID', life: 'LEBEN', leech: 'RAUB', moveSpeed: 'LAUF', projectiles: 'PROJ', size: 'GRÖSSE', xp: 'XP' };
 export const STAT_CARD = { atkSpeed: 'Attacken laden schneller nach', size: 'Reichweite und Geschosse wachsen', dmg: 'Mehr Schaden mit jedem Treffer', crit: 'Höhere Chance auf kritische Treffer',
   critDmg: 'Kritische Treffer wirken stärker', resilience: 'Du nimmst weniger Schaden', life: 'Mehr maximale Lebenspunkte', xp: 'Mehr Erfahrung pro Kill', moveSpeed: 'Du bewegst dich schneller',
@@ -82,8 +86,8 @@ const ITEM = { matrix_basic: 'Grundmatrix', element_alpha_particle: 'Positron', 
 export const itemName = (it) => ITEM[it.id] ?? (it.slot === 'matrix' ? `${ENEMY[it.source]}-Matrix` : ENEMY[it.source]);
 
 export const ENDERGY_TEXT = {
-  secondChance: ['Zweite Chance', 'Einmal pro Run mit 30% Leben zurück'], reroll: ['Neu würfeln', '+1 Kartenwurf pro Run'], projectile: ['Projektil', '+1 Projektil'],
-  hold: ['Halten', 'Stoppt Tier-Balken und Zorn, einmal pro Run'], freeze: ['Frost', 'Friert Gegner 5 s ein, einmal pro Run'], choice: ['Kartenwahl', '+1 Karte bei jedem Aufstieg'],
-  matter: ['Materie', '+1% Materie'], xp: ['Erfahrung', '+1% Erfahrung'], moveSpeed: ['Lauftempo', '+1% Lauftempo'], size: ['Größe', '+1% Größe'], resilience: ['Widerstand', '+1% Widerstand'],
-  leech: ['Lebensraub', '+1% Lebensraub'], repeatDmg: ['Schaden', '+5% Schaden'], repeatCritDmg: ['Kritischer Schaden', '+10% kritischer Schaden'], repeatLife: ['Leben', '+10% Leben'],
+  secondChance: ['Zweite Chance', 'Einmal pro Run mit 30 % Leben zurück'], reroll: ['Neu würfeln', '+1 Kartenwurf pro Run'], projectile: ['Projektil', '+1 Projektil'],
+  hold: ['Halten', 'Stoppt Tier-Balken und Zorn, einmal pro Run'], freeze: ['Frost', 'Friert Gegner 5 s ein, einmal pro Run'], choice: ['Kartenwahl', '+1 Karte bei jedem Aufstieg'],
+  matter: ['Materie', '+1 % Materie'], xp: ['Erfahrung', '+1 % Erfahrung'], moveSpeed: ['Lauftempo', '+1 % Lauftempo'], size: ['Größe', '+1 % Größe'], resilience: ['Widerstand', '+1 % Widerstand'],
+  leech: ['Lebensraub', '+1 % Lebensraub'], repeatDmg: ['Schaden', '+5 % Schaden'], repeatCritDmg: ['Kritischer Schaden', '+10 % kritischer Schaden'], repeatLife: ['Leben', '+10 % Leben'],
 };

@@ -22,9 +22,9 @@ src/entities/   playerView.js, hordeView.js, attackView.js, bossView.js, arenaVi
                 instanced.js, zones.js, worlds.js                       G1
 src/progression/ stats.js, xp.js, cards.js, loot.js, meta.js, save.js, data/*.js   G2
 src/fx/         damageNumbers.js, hpBars.js, particles.js, pickupsView.js   G2
-src/ui/         *.js, *.css, strings.js; public Fonts unter assets/fonts/    G2
+src/ui/         *.js (inkl. portraits.js), *.css, strings.js; public Fonts unter assets/fonts/    G2
 style.css       G2          dev/        eigene Testseiten: dev/g1/, dev/g2/
-tests/g1, tests/g2          tools/sim/ (G1)
+tests/g1, tests/g2 (gemeinsamer Browser-Starter: tests/g2/browser.mjs)          tools/sim/ (G1)
 tools/blender/assets/blender1|blender2, assets/models/*.glb             Blender-Agents
 tools/blender/lib_asset.py, render_preview.py, tools/qa/, docs/         Lead
 ```

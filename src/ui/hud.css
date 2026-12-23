@@ -19,7 +19,10 @@
 .foes { flex: 1; min-width: 0; border-radius: var(--radius); background: var(--panel); }
 #ui .foes { padding: 3px 6px; }
 .foe { display: flex; align-items: center; gap: 6px; min-height: calc(var(--u) * 61); }
+.figure { position: relative; flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
+.portrait { width: 28px; height: 28px; padding: 1px; border-radius: 6px; background: #ABABAB; } .portrait.space { background: #3C3C3C; }
 .foe .icon { width: 20px; height: 20px; color: #DCDCDC; }
+.foe .role { position: absolute; right: -4px; bottom: -4px; width: 13px; height: 13px; padding: 1.5px; border-radius: 50%; background: var(--ink); }
 .foe div { min-width: 0; }
 .foe strong { display: block; font-size: max(11.5px, calc(var(--u) * 21)); line-height: 1.15; overflow-wrap: anywhere; }
 .foe small { display: block; font-size: max(10.5px, calc(var(--u) * 15)); line-height: 1.2; color: var(--muted); white-space: pre-wrap; }
@@ -68,6 +71,6 @@
   #ui .dash-button { right: calc(200px - 50vw + var(--right) + 14px); bottom: 0; }
 }
 /* a dialog is open: its own rows replace these */
-.hud[inert] :is(.foes-box, .centre, .orbs, .slots-row) { visibility: hidden; }
-@media (max-height: 600px) { .hud[inert] { visibility: hidden; } }
+.hud[inert] :is(.foes-box, .centre, .orbs, .slots-row) { opacity: 0; }
+@media (max-height: 600px) { .hud[inert] { opacity: 0; } }
 @media (max-width: 374px) { .levels { flex-direction: column; align-items: flex-start; gap: 0; } .level, .gain { line-height: 1.37; } }

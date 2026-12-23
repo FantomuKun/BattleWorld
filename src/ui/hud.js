@@ -4,9 +4,11 @@ import { PROGRESSION } from '../config/progression.js';
 import { PICKUP, ORB_STATS } from '../progression/loot.js';
 import { ENEMIES, enemyLevel, tierEnemies } from '../progression/enemyInfo.js';
 import { getItem } from '../progression/meta.js';
+import { assets } from '../engine/assets.js';
+import { renderPortraits } from './portraits.js';
 import { h, icon, attackIcon, textCell, barCell, flagCell, hiddenCell } from './dom.js';
 import { compact, clock, decimal } from './format.js';
-import { T, STAT, ENEMY, ATTACK, itemName } from './strings.js';
+import { T, STAT, ENEMY, ATTACK, itemName, bonus } from './strings.js';
 
 const bandOf = (tier) => (tier <= 8 ? 0 : tier <= 14 ? 1 : 2);
 const RADAR = 9, RADAR_M = 3.1, RADAR_NEAR = 4.5;         // arrows, their distance to the player and the distance below which they hide (m)
@@ -54,11 +56,11 @@ export function createHud(root, game, bus, meta, { onPause }) {
   const dashButton = h('button.round.dash-button', { 'aria-label': T.dashHint, title: T.dashHint, onpointerdown: (e) => { e.preventDefault(); game.requestDash(); } }, icon('ui-dash'));
   const tierBar = h('div.bar.tier-bar', { role: 'group', 'aria-label': T.tierProgress }, el.fillTier);
   const hpBar = h('div.bar.hp-bar', { role: 'group', 'aria-label': T.playerHp }, el.fillHp, el.hp);
-  const slots = createSlots(), orbs = createOrbRow();
+  const slots = createSlots(), orbs = createOrbRow(), portraits = renderPortraits(assets);     // the models are loaded before the interface is built
   const dashBar = h('div.dash-bar', null, el.fillDash, h('span', null, T.dash));
   const arrows = Array.from({ length: RADAR }, () => {
     const pointer = icon('ui-arrow', 'pointer'), stat = icon('stat-dmg'), dist = h('span'), tag = h('div.radar-tag', null, stat, dist), box = h('div.radar', { hidden: true }, pointer, tag);
-    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}m`), hide: hiddenCell(box), ref: -1, angle: -999, radius: 0 };
+    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}\u00a0m`), hide: hiddenCell(box), ref: -1, angle: -999, radius: 0 };
   });
 
   const hud = h('div.hud', { hidden: true },
@@ -81,7 +83,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
     status: textCell(el.status), tierBar: barCell(el.fillTier), hpBar: barCell(el.fillHp), xpBar: barCell(el.fillXp), dash: barCell(el.fillDash),
     lowHp: flagCell(hpBar, 'low'), dashHide: hiddenCell(dashBar), dashBtn: hiddenCell(dashButton), dashReady: flagCell(dashBar, 'ready'),
     freezeHide: hiddenCell(freeze), holdHide: hiddenCell(hold), freezeOff: flagCell(freeze, 'used'), holdOff: flagCell(hold, 'used'),
-    freezeText: textCell(el.freezeText, (s) => (s > 0 ? `${s}s` : T.freeze)), holdText: textCell(el.holdText, (s) => (s > 0 ? `${s}s` : T.hold)),
+    freezeText: textCell(el.freezeText, (s) => (s > 0 ? `${s}\u00a0s` : T.freeze)), holdText: textCell(el.holdText, (s) => (s > 0 ? `${s}\u00a0s` : T.hold)),
     gain: textCell(el.gain, (n) => (n > 0 ? T.levelGain(compact(n)) : '')), hidden: hiddenCell(hud),
   };
   const shown = { tier: -1, path: undefined, boss: null, hpNow: -1, hpMax: -1, atk: -1, hp: -1, def: -1, lck: -1 };
@@ -92,7 +94,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
 
   const foeRow = (e) => {
     const mul = GAME.tiers, boss = e.role === 'boss';
-    return h(`li.foe${boss ? '.boss' : ''}`, null, icon(`role-${e.role}`),
+    return h(`li.foe${boss ? '.boss' : ''}`, null, h('span.figure', null, portraits.get(e.id) ?? null, icon(`role-${e.role}`, portraits.has(e.id) ? 'role' : '')),
       h('div', null, h('strong', null, boss ? `${T.bossTag} ${ENEMY[e.id]}` : `${T.level(compact(enemyLevel(e.id)))} ${ENEMY[e.id]}`),
         h('small', null, `${T.hp} ${compact(e.hp * mul.hpMul[e.tier])}  ${T.dmg} ${compact(e.dmg * mul.dmgMul[e.tier])}`)));
   };
@@ -138,7 +140,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
   const off = [
     bus.on('levelUp', (e) => { gained += e.gained; gainUntil = performance.now() + 1000; }),
     bus.on('pickup', (e) => {
-      if (e.kind === 'orbSmall' || e.kind === 'orbBig') toast(`${STAT[e.stat]} +${decimal(e.value)}${e.stat === 'projectiles' ? '' : '%'}`);
+      if (e.kind === 'orbSmall' || e.kind === 'orbBig') toast(bonus(e.stat, e.value));
       else if (e.kind === 'gear') { const name = itemName(getItem(e.item)); toast(e.duplicate ? T.duplicate(name) : T.newGear(name)); } else if (e.kind === 'magnet') toast(T.magnet);
     }),
     bus.on('playerHit', () => { hpBar.classList.remove('hit'); requestAnimationFrame(() => hpBar.classList.add('hit')); }),

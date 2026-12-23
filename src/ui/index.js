@@ -7,12 +7,12 @@ import { createHud, createOrbRow, createSlots } from './hud.js';
 import { createScreens, confirmButton } from './screens.js';
 import { createMenus, itemLines } from './menus.js';
 import { createAudio } from './audio.js';
-import { compact, clock, decimal } from './format.js';
-import { T, STAT, STAT_CARD, ATTACK, itemName } from './strings.js';
+import { compact, clock, decimal, percent } from './format.js';
+import { T, STAT, STAT_CARD, ATTACK, itemName, bonus } from './strings.js';
 
 /** Shown before anything else is loaded. */
 export function createPreloader(root) {
-  const fill = h('i'), text = h('p.hint', null, `${T.loading} 0%`), bar = h('div.bar', { role: 'progressbar', 'aria-label': T.loading, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill);
+  const fill = h('i'), text = h('p.hint', null, `${T.loading} ${percent(0)}`), bar = h('div.bar', { role: 'progressbar', 'aria-label': T.loading, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill);
   const el = h('section.screen.solid.preloader', { 'data-screen': 'preload' }, h('div.sheet', null, h('h1.logo', null, T.title), bar, text));
   root.append(el);
   let last = -1;
@@ -20,7 +20,7 @@ export function createPreloader(root) {
     progress(f) {
       const p = Math.floor(Math.max(0, Math.min(1, f)) * 100);
       if (p === last) return;
-      last = p; fill.style.transform = `scaleX(${p / 100})`; text.textContent = `${T.loading} ${p}%`; bar.setAttribute('aria-valuenow', String(p));
+      last = p; fill.style.transform = `scaleX(${p / 100})`; text.textContent = `${T.loading} ${percent(p / 100)}`; bar.setAttribute('aria-valuenow', String(p));
     },
     done() { el.remove(); },
   };
@@ -73,10 +73,10 @@ export function createUi(root, game, bus, meta) {
     });
   }
   function cardView(card, i) {
-    const single = card.id === 'projectiles', unit = single ? '' : '%', body = [];
+    const body = [];
     if (card.kind === 'stat') {
-      const now = run.stats[STAT_OF_CARD[card.id] ?? card.id] * (single ? 1 : 100);
-      body.push(h('strong', null, `${STAT[card.id]} +${decimal(card.value)}${unit}`), h('span.line', null, `${STAT_CARD[card.id]} (${T.now} ${decimal(now)}${unit})`));
+      const value = run.stats[STAT_OF_CARD[card.id] ?? card.id], now = card.id === 'projectiles' ? decimal(value) : percent(value);
+      body.push(h('strong', null, bonus(card.id, card.value)), h('span.line', null, `${STAT_CARD[card.id]} (${T.now} ${now})`));
     } else {
       const [name, text] = ATTACK[card.id];
       body.push(h('strong.gold', null, card.kind === 'fusion' ? `${T.fusion}: ${name}` : name), h('span.line', null, text));
@@ -118,8 +118,10 @@ export function createUi(root, game, bus, meta) {
   }
 
   // --- keys: the UI owns Esc, 1-9, Q and E. Only keydown is ever stopped, never keyup (TECH_SPEC 3.3c). ---
+  const showFocus = () => root.classList.add('keys'), hideFocus = () => root.classList.remove('keys');
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Tab' || e.code.startsWith('Arrow') || e.code === 'Enter' || e.code === 'NumpadEnter') showFocus();
     if (screens.is('choice') && /^(Digit|Numpad)[1-9]$/.test(e.code)) { if (!e.repeat) choose(Number(e.code.slice(-1)) - 1); return; }
     if (screens.key(e) || screens.top() || run.phase === 'idle' || e.repeat) return;
     if (e.code === 'Escape') pause(); else if (e.code === 'KeyQ') game.useFreeze(); else if (e.code === 'KeyE') game.useHold();
@@ -127,7 +129,7 @@ export function createUi(root, game, bus, meta) {
   const stopKeydown = (e) => { if (screens.top()) e.stopPropagation(); };
   const onClick = (e) => { if (e.target.closest('button')) audio.click(); };
   const onHide = () => { if (document.hidden) pause(); };
-  addEventListener('keydown', onKey, true); root.addEventListener('keydown', stopKeydown); root.addEventListener('click', onClick, true); document.addEventListener('visibilitychange', onHide);
+  addEventListener('keydown', onKey, true); addEventListener('pointerdown', hideFocus, true); root.addEventListener('keydown', stopKeydown); root.addEventListener('click', onClick, true); document.addEventListener('visibilitychange', onHide);
   calm.addEventListener('change', emitOptions);
 
   let bosses = meta.data.bosses.length, known = new Set(meta.unlockedAttacks());
@@ -148,7 +150,7 @@ export function createUi(root, game, bus, meta) {
     sync(state) { hud.sync(state); },
     dispose() {
       off.forEach((f) => f()); audio.dispose(); hud.dispose(); screens.clear(); notes.remove();
-      removeEventListener('keydown', onKey, true); root.removeEventListener('keydown', stopKeydown); root.removeEventListener('click', onClick, true); document.removeEventListener('visibilitychange', onHide);
+      removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', hideFocus, true); root.removeEventListener('keydown', stopKeydown); root.removeEventListener('click', onClick, true); document.removeEventListener('visibilitychange', onHide);
       calm.removeEventListener('change', emitOptions);
     },
   };

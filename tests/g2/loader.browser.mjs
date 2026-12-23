@@ -1,18 +1,16 @@
-// node tests/g2/loader.browser.mjs <base url> <picture>   Loader in a real browser, dev server or built version.
+// node tests/g2/loader.browser.mjs [--build] [--help]   Loader in a real browser, dev server or built version.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { start } from './browser.mjs';
 import ASSETS from '../../src/data/assets.json' with { type: 'json' };
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const [url, shot] = process.argv.slice(2);
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const { browser, url, out, stop, mode } = await start();
 const page = await browser.newPage({ viewport: { width: 500, height: 500 } });
 const log = [], bad = [];
 page.on('console', (m) => log.push(`${m.type()}: ${m.text()}`)); page.on('pageerror', (e) => log.push(`pageerror: ${e.message}`)); page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); }); page.on('requestfailed', (r) => bad.push(r.url()));
 await page.goto(`${url}/dev/g2/loader.html`); await page.waitForSelector('body[data-ready]', { timeout: 60000 });
 const r = await page.evaluate(() => window.result);
-if (shot) await page.screenshot({ path: shot });
-await browser.close();
+await page.screenshot({ path: `${out}/loader.png` });
+await stop();
 const expected = ASSETS.filter((a) => !existsSync(new URL(`../../assets/models/${a.file}`, import.meta.url))).map((a) => a.id).sort();
 const warnings = log.filter((l) => l.startsWith('warning') && /nicht nutzbar/.test(l)), rest = log.filter((l) => !warnings.includes(l) && !/GPU stall|vite|GL Driver/i.test(l));
 assert.deepEqual(bad, [], 'no 404'); assert.deepEqual(rest, [], 'console clean');
@@ -21,4 +19,4 @@ assert.equal(r.steps, r.total); assert.equal(r.last, 1); assert.ok(r.rising); as
 assert.deepEqual(r.broken.failed, ['enemy_quark', 'enemy_gluon']); assert.deepEqual(r.broken.missing, ['enemy_ant']); assert.equal(r.broken.last, 1); assert.equal(r.broken.steps, 4); assert.ok(r.broken.usable.every(Boolean)); assert.equal(warnings.length, 2);
 [0, 0.32, -0.27].forEach((v, i) => assert.ok(Math.abs(r.pivot[i] - v) < 1e-5)); assert.deepEqual(r.parts.pickup_chest, ['base', 'lid']); assert.deepEqual(r.parts.pickup_orb_big, ['body', 'shell']);
 assert.ok(r.hinge.frontRise > 0.2 && r.hinge.backMove < 0.12, JSON.stringify(r.hinge));
-console.log(`loader ok at ${url}: ${r.total - r.missing.length} models, ${r.missing.length} placeholders, ${r.ms} ms, broken -> ${r.broken.failed}, pivot ${r.pivot.map((v) => v.toFixed(2))}, hinge ${JSON.stringify(r.hinge)}`);
+console.log(`loader ok (${mode}): ${r.total - r.missing.length} models, ${r.missing.length} placeholders, ${r.ms} ms, broken -> ${r.broken.failed}, pivot ${r.pivot.map((v) => v.toFixed(2))}, hinge ${JSON.stringify(r.hinge)}`);

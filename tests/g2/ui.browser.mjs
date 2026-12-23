@@ -1,17 +1,13 @@
-// node tests/g2/ui.browser.mjs <base url> <picture folder>   Every screen at phone and desktop size, keys, saving, HUD writes.
+// node tests/g2/ui.browser.mjs [--build] [--help]   Every screen at phone and desktop size, keys, saving, HUD writes.
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const [url, dir] = process.argv.slice(2);
-mkdirSync(dir, { recursive: true });
-const browser = await chromium.launch(), problems = [], done = [];
+import { start, noise } from './browser.mjs';
+const { browser, url, out: dir, stop } = await start(), problems = [], done = [];
 const SIZES = [{ name: 'phone', width: 390, height: 844, hasTouch: true, isMobile: true }, { name: 'desktop', width: 1440, height: 900 }, { name: 'small', width: 320, height: 568, hasTouch: true, isMobile: true }, { name: 'lying', width: 844, height: 390, hasTouch: true, isMobile: true }];
 
 async function open(size, { query = '', init = null, reducedMotion = 'no-preference' } = {}) {
   const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.hasTouch, isMobile: !!size.isMobile, deviceScaleFactor: size.isMobile ? 2 : 1, reducedMotion });
   const page = await context.newPage();
-  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`${size.name} console: ${m.text()}`); });
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !noise.test(m.text())) problems.push(`${size.name} console: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`${size.name} pageerror: ${e.message}`)); page.on('response', (r) => { if (r.status() >= 400) problems.push(`${size.name} ${r.status()} ${r.url()}`); });
   if (init) await page.addInitScript(init);
   await page.goto(`${url}/dev/g2/ui.html${query}`); await page.waitForFunction(() => window.g2); await page.evaluate(() => document.fonts.load('600 16px "Open Sans"'));
@@ -31,6 +27,7 @@ const inspect = () => {
     }
     if (e.matches('button, input') && !e.disabled) { const b = e.getBoundingClientRect(); if (b.left < 4 || b.right > W - 4) out.push(`at the edge: ${name(e)}`); if (b.width < 43.5 || b.height < 43.5) out.push(`small target ${Math.round(b.width)}x${Math.round(b.height)}: ${name(e)}`); }
   }
+  for (const m of scope.innerText.matchAll(/\d\.\d|\d%|\b1 Projektile|(?:[2-9]|\d\d) Projektil\b/g)) if (!/License/.test(scope.innerText.slice(m.index - 20, m.index))) out.push(`number format: ${scope.innerText.slice(Math.max(0, m.index - 12), m.index + 12)}`);
   const boxes = (sel) => [...scope.querySelectorAll(sel)].filter(vis).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return [name(e), e.matches('button, .slots, .orbs, .bar') ? e.getBoundingClientRect() : r.getBoundingClientRect()]; });
   const over = (list) => { for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const [n, a] = list[i], [m, b] = list[j]; if (a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`overlap: ${n} / ${m}`); } };
   if (!screen) { over(boxes('.label, .status, .level, .gain, .fact, .top button')); over(boxes('.orbs, .slots, .bottom button, .hp-bar, .wallet > span, .stats')); const t = document.querySelector('.hud .top').getBoundingClientRect(), b = document.querySelector('.hud .bottom').getBoundingClientRect(); if (t.bottom > b.top) out.push('top and bottom meet'); }
@@ -74,10 +71,10 @@ for (const size of SIZES) {
 process.on('uncaughtException', (e) => { console.log([...new Set(problems)].join('\n')); console.log(e.message); process.exit(1); });
 const [phone, desktop] = SIZES, check = (ok, text) => { done.push(text); if (!ok) problems.push(`FAILED: ${text}`); };
 { // keyboard only, from the title to a running game and back
-  const page = await open(desktop), focus = () => page.evaluate(() => document.activeElement.textContent.trim()), where = () => page.evaluate(() => g2.ui.screens.top()?.name ?? null), calls = () => page.evaluate(() => g2.game.calls.map((c) => c[0]));
-  check(await focus() === 'Start', 'title focuses Start');
-  const ring = await page.evaluate(() => { document.activeElement.blur(); return 0; }); await page.keyboard.press('Tab');
-  check(await page.evaluate(() => getComputedStyle(document.activeElement).outlineWidth) === '3px', 'focus ring is visible');
+  const page = await open(desktop), width = () => page.evaluate(() => { const c = getComputedStyle(document.activeElement); return c.outlineStyle === 'none' ? '0px' : c.outlineWidth; }), focus = () => page.evaluate(() => document.activeElement.textContent.trim()), where = () => page.evaluate(() => g2.ui.screens.top()?.name ?? null), calls = () => page.evaluate(() => g2.game.calls.map((c) => c[0]));
+  check(await focus() === 'Start' && await width() === '0px', 'title focuses Start, without a ring before a key is used');
+  await page.keyboard.press('Tab');
+  check(await width() === '3px', 'Tab shows the focus ring'); await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('ArrowDown'); const down = await focus(); await page.keyboard.press('ArrowRight'); check(down === 'Entität' && await focus() === 'Endergy', 'arrow keys move by direction');
   await page.keyboard.press('Enter'); check(await where() === 'endergy', 'Enter opens a menu'); await page.keyboard.press('Escape'); check(await where() === 'title' && await focus() === 'Endergy', 'Esc goes back and restores focus');
   for (let i = 0; i < 12; i++) await page.keyboard.press('Tab'); check(await page.evaluate(() => !!document.activeElement.closest('.screen')), 'Tab stays inside the dialog');
@@ -95,6 +92,14 @@ const [phone, desktop] = SIZES, check = (ok, text) => { done.push(text); if (!ok
   // reroll
   await page.evaluate(() => { g2.game.run.rerolls = 1; g2.game.openChoice(); }); await page.waitForTimeout(350); await page.click('.reroll'); check(await page.evaluate(() => g2.game.run.rerolls === 0 && document.querySelector('.reroll').disabled), 'reroll uses the last charge');
   await page.context().close();
+}
+{ // focus ring: never for touch and mouse, first use by each of the keys, gone after a click
+  const ring = () => { const c = getComputedStyle(document.activeElement); return document.activeElement !== document.body && c.outlineStyle !== 'none' && c.outlineWidth === '3px'; };
+  for (const size of [phone, desktop]) {
+    const page = await open(size); if (size.hasTouch) await page.tap('text=Start'); else await page.click('text=Start'); const a = await page.evaluate(ring);
+    await page.evaluate(() => { g2.ui.screens.clear(); g2.game.scene({ tier: 2 }); g2.game.openChoice(); }); check(!a && !await page.evaluate(ring), `${size.name}: no ring on start choice and cards without a key`);
+    await page.keyboard.press('ArrowDown'); const b = await page.evaluate(ring); await page.mouse.click(5, 5); check(b && !await page.evaluate(ring), `${size.name}: ring with the arrow key, gone after a click`); await page.context().close();
+  }
 }
 { // options work at once and survive a reload; shop purchase survives too
   const page = await open(phone); await page.click('text=Optionen'); await page.click('text=Effekte reduzieren'); await page.check('input[value=low]'); await page.locator('.slider').fill('30'); await page.locator('[data-option=muted]').check();
@@ -124,6 +129,6 @@ const [phone, desktop] = SIZES, check = (ok, text) => { done.push(text); if (!ok
   await page.evaluate(() => { for (const e of ['hit', 'kill', 'playerHit', 'dash', 'freeze', 'telegraph', 'bossSpawn']) g2.bus.emit(e, { crit: false }); g2.bus.emit('options', { ...g2.options.at(-1), muted: true }); }); await page.waitForTimeout(300); const off = await page.evaluate(() => g2.ui.audio.state());
   check(on.context === 'running' && on.gain > 0.5 && off.gain < 0.01, `sound starts on a click and can be muted: ${JSON.stringify([on, off])}`); await page.context().close();
 }
-await browser.close();
+await stop();
 console.log(`${done.filter((d) => /^(phone|desktop|small|lying)-/.test(d)).length} pictures, ${done.filter((d) => !/^(phone|desktop|small|lying)-/.test(d)).length} checks`);
 console.log(problems.length ? `PROBLEMS ${problems.length}\n${[...new Set(problems)].join('\n')}` : 'no problems'); process.exitCode = problems.length ? 1 : 0;

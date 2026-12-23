@@ -10,8 +10,9 @@
 #ui :is(h1, h2, h3, p, ul, dl, dd, fieldset, legend) { margin: 0; padding: 0; border: 0; list-style: none; font-weight: 600; }
 #ui button { font: inherit; color: inherit; margin: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; border: 0; background: none; text-align: inherit; }
 #ui button:disabled { cursor: default; }
-#ui :focus-visible { outline: 3px solid #FFF; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
-#ui h2.title:focus-visible { outline: none; box-shadow: none; }
+/* .keys: set by the first Tab, arrow or Enter key, removed by a touch or click */
+#ui :focus { outline: none; }
+#ui.keys :focus-visible:not(h2) { outline: 3px solid #FFF; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
 .icon { display: block; width: 1.4em; height: 1.4em; flex: none; color: var(--yellow); }
 #ui .gold { color: var(--yellow); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,9 +1,7 @@
-// node tests/g2/fx.browser.mjs <base url> <picture folder>   Draw calls, allocation, reduced effects, pictures.
+// node tests/g2/fx.browser.mjs [--build] [--help]   Draw calls, allocation, reduced effects, pictures.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const [url, dir] = process.argv.slice(2);
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--js-flags=--expose-gc'] }), log = [];
+import { start } from './browser.mjs';
+const { browser, url, out: dir, stop } = await start({ flags: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), log = [];
 for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) log.push(m.text()); }); page.on('pageerror', (e) => log.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) log.push(`${r.status()} ${r.url()}`); });
@@ -26,4 +24,4 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
   }
   await page.close();
 }
-await browser.close(); assert.deepEqual(log, []); console.log('fx ok');
+await stop(); assert.deepEqual(log, []); console.log('fx ok');

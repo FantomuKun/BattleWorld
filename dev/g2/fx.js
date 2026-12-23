@@ -6,7 +6,7 @@ import { createMeta } from '../../src/progression/index.js';
 import { createFx } from '../../src/fx/index.js';
 import { createFakeGame } from './fakeRun.js';
 
-await document.fonts.load('600 64px "Open Sans"', '0123456789.kMBT+');
+await document.fonts.load('600 64px "Open Sans"', '0123456789,kMBT+');
 const bus = createBus(), meta = createMeta({ storage: null }).load(), game = createFakeGame({ meta, bus });
 const stage = createStage(document.getElementById('game'), { onResize: (v) => game.setView(v.halfW, v.halfH) });
 stage.renderer.setClearColor('#949494'); stage.resize();

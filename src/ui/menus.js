@@ -5,15 +5,16 @@ import { enemyInfo } from '../progression/enemyInfo.js';
 import { PROGRESSION } from '../config/progression.js';
 import { h, icon } from './dom.js';
 import { compact, decimal, percent } from './format.js';
-import { T, STAT, STAT_SHORT, ENEMY, ENDERGY_TEXT, itemName } from './strings.js';
+import { T, STAT, STAT_SHORT, ENEMY, ENDERGY_TEXT, itemName, bonus } from './strings.js';
 import { confirmButton } from './screens.js';
 
-const SHORT_EFFECT = { atkFlat: ['ATK', ''], hpFlat: ['HP', ''], defFlat: ['DEF', ''], lckFlat: ['LCK', ''], atkPct: ['ATK', '%'], hpPct: ['HP', '%'], defPct: ['DEF', '%'], lckPct: ['LCK', '%'], projectiles: [STAT.projectiles, ''] };
+const PCT = '\u00a0%';
+const SHORT_EFFECT = { atkFlat: ['ATK', ''], hpFlat: ['HP', ''], defFlat: ['DEF', ''], lckFlat: ['LCK', ''], atkPct: ['ATK', PCT], hpPct: ['HP', PCT], defPct: ['DEF', PCT], lckPct: ['LCK', PCT] };
 const SHOP_ICON = { reroll: 'stat-lck', choice: 'ui-chest', hold: 'ui-time', freeze: 'atk-stasis_field', secondChance: 'stat-hp', projectile: 'stat-projectiles', repeatDmg: 'stat-dmg', repeatCritDmg: 'stat-critDmg', repeatLife: 'stat-life' };
 const FONT_LICENSE = new URL('../../assets/fonts/OpenSans-LICENSE.txt', import.meta.url).href;      // the build ships it along with the font
 export function itemLines(it) {
   if (it.perLevel) return [`+${it.perLevel.atk} ATK / +${it.perLevel.hp} HP / +${it.perLevel.def} DEF / +${it.perLevel.lck} LCK ${T.perLevel}`];
-  return Object.entries(it.effects).map(([k, v]) => { const [name, unit] = SHORT_EFFECT[k] ?? [STAT[k], '%']; return `+${decimal(v)}${unit} ${name}`; });
+  return Object.entries(it.effects).map(([k, v]) => { if (k === 'projectiles') return bonus(k, v); const [name, unit] = SHORT_EFFECT[k] ?? [STAT[k], PCT]; return `+${decimal(v)}${unit} ${name}`; });
 }
 
 export function createMenus({ screens, game, meta, setOption, options, toast }) {
@@ -91,7 +92,7 @@ export function createMenus({ screens, game, meta, setOption, options, toast }) 
       const { perLevel, maxLevel } = PROGRESSION.matterShop;
       show('matter', h('div.shop', null, h('p.hint', null, T.matterIntro), ...MATTER_STATS.map((k) => {
         const level = meta.data.matterUp[k];
-        return offer({ screen: 'matter', key: k, iconId: `stat-${k}`, name: STAT[k], text: `+${level * perLevel}%, ${T.next} +${(level + 1) * perLevel}%`, level, max: maxLevel,
+        return offer({ screen: 'matter', key: k, iconId: `stat-${k}`, name: STAT[k], text: `+${level * perLevel}${PCT}, ${T.next} +${(level + 1) * perLevel}${PCT}`, level, max: maxLevel,
           price: meta.matterPrice(k), purse: meta.data.matter, unit: T.matter, buy: () => meta.buyMatter(k) });
       })));
     },
