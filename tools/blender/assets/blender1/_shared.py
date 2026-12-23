@@ -20,7 +20,7 @@ HEX = {'Y': '#F7D358', 'H': '#FFE68A', 'O': '#C9A63A', 'W': '#FFFFFF',
 CODES = 'YHOWLMDK'
 SLOT = {c: i for i, c in enumerate(CODES)}
 LATS = {2: (-20, 38, 90), 3: (-20, 12, 48, 90), 4: (-20, 5, 30, 60, 90), 5: (-22, 0, 20, 42, 66, 90)}
-PLAYER_OUT = 0.55      # outermost radius of every player form: core 1.0 m, list allows 1.0 m +10 %
+PLAYER_OUT = 0.68      # radius reached by the parts around the 1.0 m core of player forms 2-5 (list: 1.35 m overall)
 rad = math.radians
 
 
