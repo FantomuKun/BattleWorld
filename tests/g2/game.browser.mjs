@@ -82,6 +82,40 @@ for (const [name, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]
   });
   console.log(JSON.stringify(r)); assert.ok(r.spawned > 20); assert.equal(r.crossing, 0); assert.ok(r.onBoss >= 1 && r.onBoss <= 2, `${r.onBoss} numbers on the boss at once`); assert.ok(r.warn < 0.4 && r.calm === 1, JSON.stringify(r)); await page.close();
 }
+{ // the real pause menu at 10 % health: changing gear never heals, in either order; a paid upgrade fills up only what it adds
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); page.on('pageerror', (e) => log.push(e.stack)); await page.goto(`${url}/?seed=5`); await page.waitForFunction(() => window.__test, null, { timeout: 60000 });
+  const state = () => page.evaluate(() => { const { run, meta } = __test; return { hp: run.player.hp, max: run.stats.maxHp, paused: run.paused, heart: meta.data.equipped.heart, matter: meta.data.matter, endergy: meta.data.endergy }; });
+  const click = async (q) => { await page.locator(q).last().click(); await page.waitForTimeout(60); };
+  const paused = async (tab, work) => {                    // Esc, menu, work, back into the game for some steps
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => __test.run.paused); await click('[data-screen=pause] button:has-text("Entität")'); if (tab) await click(`.tab:has-text("${tab}")`); await work();
+    for (let k = 0; k < 5 && (await state()).paused; k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); }
+    const t = await page.evaluate(() => __test.run.time); await page.waitForFunction((t) => __test.run.time > t + 0.05, t); return state();
+  };
+  const wear = (id) => paused(null, async () => { await click('[data-screen=entity] [data-key=heart0]'); await click(id ? `[data-screen=pick] [data-item=${id}]` : '[data-screen=pick] button:has-text("Ablegen")'); });
+  const begin = async (heart, on) => {
+    await page.evaluate(([heart, on]) => {
+      const T = __test, { run, meta } = T, d = T.game._systems.director; T.loop.stop(); T.game.abandon(); T.ui.screens.clear(); T.god = false; meta.data.gear = ['matrix_basic', 'heart_iron', 'heart_sun']; meta.equip('heart', on ? heart : null); T.start('Projectile');
+      d.step = () => {}; d.clearEnemies(); run.attacks.length = 0; run.pickups.clear(); run.level = 50; run.statsDirty = true; T.game.step(1 / 60); run.player.hp = run.stats.maxHp * 0.1; T.loop.start();
+    }, [heart, on]);
+    return state();
+  };
+  const share = (s) => s.hp / s.max, same = (a, b) => Math.abs(a - b) < 1e-9;
+  for (const heart of ['heart_iron', 'heart_sun']) for (const on of [true, false]) {
+    const first = await begin(heart, on), shares = [share(first)]; let s;
+    for (let k = 0; k < 6; k++) { s = await wear((k % 2 === 0) === on ? null : heart); assert.equal(s.heart, (k % 2 === 0) === on ? null : heart); assert.ok(s.max !== first.max || k % 2, 'the heart counts'); shares.push(share(s)); }
+    console.log(`${heart}, ${on ? 'off first' : 'on first'}: ${shares.map((x) => `${(100 * x).toFixed(1)} %`).join(' -> ')}`); assert.ok(shares.every((x) => same(x, 0.1)), `${heart}: ${shares}`); assert.equal(s.hp, first.hp);
+  }
+  { const first = await begin('heart_iron', true); for (const id of ['heart_sun', 'heart_iron', null, 'heart_sun', 'heart_iron']) assert.ok(same(share(await wear(id)), 0.1), `straight to ${id}`); assert.equal((await state()).hp, first.hp); }
+  for (const [tab, key, purse, paid] of [['Materie', 'hp', 'matter', 2], ['Endergy', 'repeatLife', 'endergy', 2]]) {
+    const first = await begin('heart_iron', true), price = await page.evaluate(([key, purse]) => { const { meta } = __test, next = () => (purse === 'matter' ? meta.matterPrice(key) : meta.endergyPrice(key)), data = structuredClone(meta.data); let sum = 0; meta.data[purse] = 1e9; for (let k = 0; k < 2; k++) { sum += next(); purse === 'matter' ? meta.buyMatter(key) : meta.buyEndergy(key); } Object.assign(meta.data, data); meta.data[purse] = sum; meta.refresh(); return sum; }, [key, purse]);
+    const button = `[data-screen=${purse}] [data-key=${key}]`; let locked;
+    const s = await paused(tab, async () => { for (let k = 0; k < paid; k++) await click(button); locked = await page.locator(button).last().isDisabled(); });
+    assert.ok(price > 0 && locked, 'no money, no upgrade'); assert.equal(s[purse], 0); assert.ok(s.max > first.max); assert.ok(Math.abs(s.hp - first.hp - (s.max - first.max)) < 1e-6 * s.max, 'the upgrade fills up what it adds');
+    const again = await paused(tab, async () => {}); assert.equal(again.hp, s.hp, 'opening the shop again changes nothing'); let last; for (const id of [null, 'heart_iron', null, 'heart_iron']) { last = await wear(id); assert.ok(same(share(last), share(s))); } assert.equal(last.hp, s.hp);
+    console.log(`${tab}, ${paid} x ${key} for ${price}: ${(100 * share(first)).toFixed(1)} % -> ${(100 * share(s)).toFixed(1)} %, then gear off and on: ${(100 * share(last)).toFixed(1)} %`);
+  }
+  await page.close();
+}
 { // no second context: role icons instead of pictures, one warning, the game goes on
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } }), warnings = []; page.on('console', (m) => { if (m.type() === 'warning' && /Gegnerbilder/.test(m.text())) warnings.push(m.text()); }); page.on('pageerror', (e) => log.push(e.stack));
   await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; let n = 0; HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return /webgl/.test(type) && ++n > 1 ? null : get.call(this, type, ...rest); }; });

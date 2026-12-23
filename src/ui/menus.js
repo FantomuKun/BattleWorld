@@ -19,6 +19,7 @@ export function itemLines(it) {
 
 export function createMenus({ screens, game, meta, setOption, options, toast }) {
   const run = game.run, running = () => run.phase !== 'idle' && !run.committed;
+  // Only for shops: a paid upgrade fills up the health it adds. Gear goes through game.gearChanged(), or changing it back and forth would heal.
   const bought = () => { if (running()) run.statsDirty = true; };       // the core recomputes in its next step
 
   // Stats of the running run, or those a new run would start with.
@@ -58,7 +59,7 @@ export function createMenus({ screens, game, meta, setOption, options, toast }) 
   function pick(slot, index) {
     const eq = meta.data.equipped, now = slot === 'element' ? eq.element[index] : eq[slot];
     const owned = meta.data.gear.map(getItem).filter((i) => i.slot === slot).sort((a, b) => b.tier - a.tier);
-    const done = (id) => { meta.equip(slot, id, index); bought(); screens.close(); redraw('entity', `${slot}${index}`); };
+    const done = (id) => { meta.equip(slot, id, index); game.gearChanged(); screens.close(); redraw('entity', `${slot}${index}`); };
     const row = (it) => {
       const src = it.source ? enemyInfo(it.source) : null, worn = slot === 'element' ? eq.element.includes(it.id) : eq[slot] === it.id;
       return h(`button.gear${it.id === now ? '.on' : ''}`, { 'data-item': it.id, onclick: () => done(it.id) }, h('span.gear-icon', null, icon(`slot-${slot}`)),
