@@ -93,6 +93,14 @@ Bis G2 liefert, nutzt G1 einfache Stubs in `dev/g1/stubs.js`, nicht in `src/`. U
 6. `createGame({ ..., deps })`: `deps` nur für Tests, Standard ist `src/progression/index.js`.
 7. Vite mit `appType: 'mpa'`: fehlende Dateien antworten mit 404.
 
+### 3.3c Optionen und Verdrahtung (bestätigt)
+1. Event `options` beim Start und bei jeder Änderung: `{ reduceFx, quality: 'low'|'medium'|'high', volume, muted }`. G1 setzt den Pixel-Ratio-Cap auf 1,0 / 1,25 / 1,5 und beachtet `reduceFx` beim Tier-Übergang.
+2. `main.js`:
+   `const pre = createPreloader(root); await assets.preload(pre.progress); pre.done(); const ui = createUi(root, game, bus, meta); const fx = createFx(scene, assets, bus);`
+   Pro Frame `fx.sync(game.run, alpha); ui.sync(game.run, alpha);`. Schriften vor dem Zahlen-Atlas laden (`document.fonts.load`).
+3. Tasten: UI behandelt Esc, 1–9, Q, E. `input.js` behandelt Bewegung und Leertaste.
+4. Bei offenem Menü stoppt die UI nur **`keydown`**, nie `keyup`. Zusätzlich leert `input.js` alle Tasten und den Joystick, sobald `phase !== 'playing'` oder pausiert ist. Sonst läuft die Figur nach der Kartenwahl von allein weiter.
+
 ### 3.4 Event-Bus (`src/core/bus.js`)
 `bus.on(type, fn) -> off`, `bus.emit(type, payload)`. Payloads sind wiederverwendete Objekte, Empfänger dürfen sie nicht speichern.
 
