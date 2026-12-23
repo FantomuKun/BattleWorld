@@ -15,10 +15,11 @@ index.html, package.json, vite.config.js, src/main.js, src/game.js      G1
 src/core/       bus.js, rng.js, pools.js, spatialGrid.js                G1
 src/config/     game.js (G1), progression.js (G2)
 src/data/       *.json, generiert durch tools/docs/build_specs.py       Lead
-src/engine/     renderer.js, loop.js, input.js, camera.js, shading.js   G1
-src/engine/     assets.js                                               G2
+src/engine/     renderer.js, loop.js, input.js, camera.js, shading.js, stats.js, testHook.js   G1
+src/engine/     assets.js, placeholders.js, modelParts.js                G2
 src/systems/    director.js, horde.js, combat.js, attacks/*, bosses.js, transition.js   G1
-src/entities/   playerView.js, hordeView.js, attackView.js, bossView.js, arenaView.js, background.js   G1
+src/entities/   playerView.js, hordeView.js, attackView.js, bossView.js, arenaView.js, background.js,
+                instanced.js, zones.js, worlds.js                       G1
 src/progression/ stats.js, xp.js, cards.js, loot.js, meta.js, save.js, data/*.js   G2
 src/fx/         damageNumbers.js, hpBars.js, particles.js, pickupsView.js   G2
 src/ui/         *.js, *.css, strings.js; public Fonts unter assets/fonts/    G2
