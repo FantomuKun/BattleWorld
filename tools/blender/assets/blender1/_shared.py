@@ -56,12 +56,18 @@ def height_tones(low, mid, high, a=0.2, b=0.75):
 class Kit:
     def __init__(self):
         self.bm = {'body': bmesh.new(), 'shell': bmesh.new()}
+        self.M = Matrix.Identity(4)
+
+    def at(self, x=0, y=0, scale=1.0, turn=0.0, z=0.0):
+        """Place all following parts: k.at(x, y, scale, turn in degrees); k.at() returns to the origin."""
+        self.M = Matrix.LocRotScale(Vector((x, y, z)), Euler((0, 0, rad(turn))), Vector((scale,) * 3))
+        return self
 
     # -- plumbing ---------------------------------------------------------------------------------
     def _emit(self, to, pts, faces, cols, smooth, closed):
         """faces = index tuples, cols = code per face. Winding is made to point outwards here."""
         bm = self.bm[to]
-        vs = [bm.verts.new(p) for p in pts]
+        vs = [bm.verts.new(self.M @ Vector(p)) for p in pts]
         fs = []
         for f, c in zip(faces, cols):
             bf = bm.faces.new([vs[i] for i in f])
@@ -163,6 +169,32 @@ class Kit:
         if cap: faces.append(tuple(range(seg))); fc.append(cols[0])
         return self._emit(to, pts, faces, fc, smooth, cap)
 
+    def loft(self, st, cols, sides=8, to='body', smooth=True):
+        """Body along Y through stations (y, half width, z low, z high[, x shift]); half width 0 makes a point.
+        cols(i, band) -> code, or one code per band: 0 top, 1 shoulder, 2 flank, 3 belly side, 4 belly."""
+        def band(j):
+            a = (j + 1) * 360 / sides
+            return int(abs(a - 90 if a <= 270 else a - 450) / (360 / sides) + 0.01)
+        col = cols if callable(cols) else (lambda i, b: cols[min(b, len(cols) - 1)])
+        pts, rows = [], []
+        for q in st:
+            y, w, z0, z1 = q[:4]; x = q[4] if len(q) > 4 else 0.0
+            if w <= 1e-6: rows.append([len(pts)] * sides); pts.append(Vector((x, y, (z0 + z1) / 2))); continue
+            rows.append(list(range(len(pts), len(pts) + sides)))
+            for j in range(sides):
+                a = rad((j + 0.5) * 360 / sides)
+                pts.append(Vector((x + w * math.cos(a) / math.cos(rad(180 / sides)), y, (z0 + z1) / 2 + (z1 - z0) / 2 * math.sin(a))))
+        faces, fc = [], []
+        for i in range(len(rows) - 1):
+            for j in range(sides):
+                n = (j + 1) % sides; f = []
+                for v in (rows[i][j], rows[i][n], rows[i + 1][n], rows[i + 1][j]):
+                    if v not in f: f.append(v)
+                faces.append(tuple(f)); fc.append(col(i, band(j)))
+        for q, i in ((rows[0], 0), (rows[-1], len(rows) - 2)):
+            if len(set(q)) > 1: faces.append(tuple(q)); fc.append(col(i, 2))
+        return self._emit(to, pts, faces, fc, smooth, True)
+
     # -- faceted parts ----------------------------------------------------------------------------
     def prism(self, outline, z0, z1, top='L', side='D', bevel=0.0, bz=None, edge=None, loc=(0, 0, 0), rot=(0, 0, 0),
               cap=True, to='body', smooth=False, shrink=None):
@@ -217,6 +249,27 @@ class Kit:
         t.free()
         return self._emit(to, pts, faces, fc, smooth, closed)
 
+    def box(self, x, y, w, l, z0, z1, top='L', side='D', bevel=0.0, edge=None, cap=False, **kw):
+        """Block centred at x, y; bevel > 0 slopes the upper rim inwards."""
+        o = [(-w / 2, -l / 2), (w / 2, -l / 2), (w / 2, l / 2), (-w / 2, l / 2)]
+        return self.prism(o, z0, z1, top, side, bevel=bevel, bz=bevel * 0.6, edge=edge, loc=(x, y, 0), cap=cap, **kw)
+
+    def fin(self, pts, z=0.1, col='D', side=None, thick=0.03):
+        """Thin flat plate lying in the ground plane, for fins, wings and ears."""
+        return self.prism(pts, z, z + thick, col, side or col, cap=False)
+
+    def pair(self, pts, z=0.1, col='D', side=None, thick=0.03):
+        """fin() plus its mirror image at x -> -x."""
+        for s in (1, -1): self.fin([(s * x, y) for x, y in pts], z, col, side, thick)
+
+    def legs(self, legs, r=0.022, col='K', z=0.12):
+        """Bent legs on both sides, each (hip x, y, knee x, y, foot x, y)."""
+        for a, b, c, d, e, f in legs:
+            for s in (-1, 1): self.tube([(s * a, b, z), (s * c, d, z + 0.05), (s * e, f, 0.0)], [r, r, r * 0.7], col, 3, cap=False)
+
+    def eyes(self, x, y, z, r, cols='WK', seg=6):
+        for s in (-1, 1): self.ball((s * x, y, z), r, cols, seg, (-10, 38, 90) if len(cols) > 1 else (-10, 90), cap=False)
+
     # -- recurring motifs -------------------------------------------------------------------------
     def plus(self, loc, r, a=0.55, w=0.2, top='W', side='L', cap=False):
         """Proton mark: plus sign lying on top of a ball of radius r at loc."""
@@ -252,6 +305,42 @@ def cap_patch(k, r, lon, lat, cols, n=(4, 3), thick=0.05, edge='K', c=(0, 0, 0.5
     mid = Vector(c); f = vs[w + 1].link_faces[0]           # open sheet: make sure the outside faces out
     if f.normal.dot(f.calc_center_median() - mid) < 0:
         bmesh.ops.reverse_faces(k.bm['body'], faces=list({f for v in vs for f in v.link_faces}))
+
+
+# -- toy vehicles, about 1 m long, front = -Y; place them with k.at() ---------------------------------
+def hull_outline(w, l, bow=0.32, stern=0.8, mid=0.0):
+    """Ship plan: half beam w, length l, bow = pointed share of the length, stern = transom width / beam."""
+    r = [(0, -l / 2), (w * 0.62, -l / 2 + bow * l * 0.5), (w, -l / 2 + bow * l), (w, l * 0.3), (w * stern, l / 2)]
+    return r + [(-x, y) for x, y in r[:0:-1]]
+
+
+def mini_tank(k, hull='L', turret='D', w=0.5, guns=1, top='W'):
+    k.box(0, 0.03, w + 0.3, 0.94, 0, 0.2, 'K', 'K')
+    k.prism([(-w / 2, -0.36), (-w * 0.3, -0.5), (w * 0.3, -0.5), (w / 2, -0.36), (w / 2, 0.46), (-w / 2, 0.46)], 0.1, 0.3, hull, 'D', cap=False)
+    k.prism(ngon(6, w * 0.42, 0, 1, 1.15), 0.3, 0.46, turret, 'K', loc=(0, 0.08, 0), cap=False)
+    for i in range(guns): k.box((i - (guns - 1) / 2) * 0.17, -0.42, 0.085, 0.66, 0.34, 0.42, turret, 'K')
+    if top: k.prism(ngon(5, w * 0.17), 0.46, 0.5, top, top, loc=(0, 0.1, 0), cap=False)
+
+
+def mini_jet(k, body='L', wing='D', canopy='K', sweep=0.32, span=0.46):
+    k.prism([(0, -0.24), (span, sweep - 0.08), (span, sweep + 0.06), (0.12, 0.27), (-0.12, 0.27), (-span, sweep + 0.06), (-span, sweep - 0.08)], 0.08, 0.13, wing, 'K', cap=False)
+    k.hull([(0, -0.55, 0.12), (0.085, -0.2, 0.07), (-0.085, -0.2, 0.07), (0.1, 0.4, 0.08), (-0.1, 0.4, 0.08), (0.05, -0.15, 0.24), (-0.05, -0.15, 0.24), (0.06, 0.4, 0.2), (-0.06, 0.4, 0.2)], lambda c, n: body if n.z > 0.2 else 'D')
+    k.hull([(0, -0.36, 0.17), (0.04, -0.2, 0.22), (-0.04, -0.2, 0.22), (0, -0.05, 0.25), (0, -0.2, 0.28)], canopy)
+    k.pair([(0.06, 0.3), (0.24, 0.42), (0.24, 0.5), (0.06, 0.46)], 0.12, wing, 'K')
+
+
+def mini_ship(k, w=0.15, l=1.0, deck='L', house='D', gun='K', side='K', bow=0.32):
+    k.prism(hull_outline(w, l, bow), 0, 0.16, deck, side, bevel=0.03, bz=0.02, edge='W', cap=False)
+    k.box(0, 0.06, w * 1.15, l * 0.26, 0.16, 0.32, house, 'K', bevel=0.02)
+    k.box(0, 0.0, w * 0.75, l * 0.09, 0.32, 0.42, 'W', 'D')
+    k.prism(ngon(6, w * 0.42), 0.16, 0.24, gun, gun, loc=(0, -l * 0.22, 0), cap=False)
+    k.box(0, -l * 0.3, w * 0.22, l * 0.14, 0.19, 0.23, gun, gun)
+
+
+def mini_soldier(k, coat='D', helmet='LW', pack='M'):
+    k.ball((0, 0.02, 0.2), 0.3, coat * 2, 7, (-10, 30, 90), scale=(1, 0.62, 0.6), cap=False)
+    k.ball((0, -0.02, 0.36), 0.18, helmet, 6, (-10, 40, 90), cap=False)
+    k.box(0.14, -0.24, 0.09, 0.4, 0.24, 0.32, 'K', 'K')
 
 
 def bezier(pts, n):
@@ -290,8 +379,10 @@ def run(asset_id, build, fit=True):
     if abs(size * s / spec['size_m'] - 1) > 0.1 + 1e-6: raise RuntimeError(f'{asset_id}: size {size * s:.3f} m, list {spec["size_m"]}')
     for m in list(bpy.data.materials):
         if not m.users: bpy.data.materials.remove(m)
-    out = os.path.join(ROOT, 'tools', 'blender', 'out'); os.makedirs(out, exist_ok=True)
+    # BW_OUT redirects both files, to test a rebuild without touching the accepted models
+    alt = os.environ.get('BW_OUT'); models = alt or os.path.join(ROOT, 'assets', 'models')
+    out = alt or os.path.join(ROOT, 'tools', 'blender', 'out'); os.makedirs(out, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, asset_id + '.blend'))
-    lib.export_glb(os.path.join(ROOT, 'assets', 'models', asset_id + '.glb'), obs)
+    lib.export_glb(os.path.join(models, asset_id + '.glb'), obs)
     print(f'BUILT {asset_id}: {tris}/{spec["max_tris"]} tris, {size * s:.3f} m, fit x{s:.3f}, {"+".join(o.name for o in obs)}')
