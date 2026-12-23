@@ -8,7 +8,7 @@ const TUNES = { level: [523, 784], orb: [587, 740, 880], tier: [392, 523, 659, 7
 
 export function createAudio(bus) {
   let ctx = null, master = null, volume = 0.6, muted = false, lastLevel = 0;
-  const lastAt = {}, gain = () => (muted ? 0 : volume);
+  const lastAt = {}, heard = { hit: false, crit: false, kill: false }, gain = () => (muted ? 0 : volume);
   function unlock() {
     const Ctx = window.AudioContext ?? window.webkitAudioContext;
     if (!Ctx) return;
@@ -35,8 +35,10 @@ export function createAudio(bus) {
 
   const hush = () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); };
   addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true); document.addEventListener('visibilitychange', hush);
+  /** For voices that come many times per frame: one try per frame, as reading the clock of the context creates garbage. */
+  function once(name) { if (heard[name]) return; heard[name] = true; play(name); }
   const off = [
-    bus.on('hit', (e) => play(e.crit ? 'crit' : 'hit')), bus.on('kill', () => play('kill')), bus.on('playerHit', () => play('playerHit')), bus.on('dash', () => play('dash')), bus.on('freeze', () => play('freeze')),
+    bus.on('hit', (e) => once(e.crit ? 'crit' : 'hit')), bus.on('kill', () => once('kill')), bus.on('playerHit', () => play('playerHit')), bus.on('dash', () => play('dash')), bus.on('freeze', () => play('freeze')),
     bus.on('levelUp', () => { if (on() && ctx.currentTime - lastLevel > 0.6) { lastLevel = ctx.currentTime; tune('level', 0.06, 0.05); } }),
     bus.on('pickup', (e) => { if (e.kind === 'xp') play('gem'); else if (e.kind === 'heal') play('heal'); else if (e.kind === 'gear') tune('gear'); else if (e.kind !== 'chest') tune('orb', 0.06); }),
     bus.on('choiceOpen', (e) => tune(e.source === 'chest' ? 'chest' : 'tier')), bus.on('bossSpawn', () => play('boss')), bus.on('bossDead', () => tune('victory', 0.07)), bus.on('telegraph', () => play('warn')),
@@ -44,6 +46,8 @@ export function createAudio(bus) {
     bus.on('options', (o) => { volume = o.volume; muted = o.muted; if (master) master.gain.setTargetAtTime(gain(), ctx.currentTime, 0.02); }),
   ];
   return {
+    /** Called every frame. */
+    sync() { heard.hit = heard.crit = heard.kill = false; },
     click: () => play('click'),
     state: () => ({ context: ctx?.state ?? 'none', gain: master?.gain.value ?? 0 }),
     dispose() {

@@ -36,7 +36,7 @@ export function createFx(scene, assets, bus) {
       }
       if (reduced || sparks >= MAX_SPARKS || !player) return;
       sparks++;
-      const dx = e.x - player.x, dz = e.z - player.z, d = Math.hypot(dx, dz) || 1;       // streak along the knockback direction
+      const dx = e.x - player.x, dz = e.z - player.z, d = Math.sqrt(dx * dx + dz * dz) || 1;       // streak along the knockback direction
       particles.spawn(e.x, e.z, dx / d * 4, dz / d * 4, time, 0.16, 0.12, SHAPE.spark, e.crit ? TINT.yellow : TINT.white);
     }),
     bus.on('kill', (e) => {

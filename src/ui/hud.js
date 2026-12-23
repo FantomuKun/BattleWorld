@@ -1,19 +1,17 @@
 // In-run display. sync() runs every frame but writes to the DOM only when a shown value changes.
 import { GAME } from '../config/game.js';
 import { PROGRESSION } from '../config/progression.js';
-import { PICKUP, ORB_STATS } from '../progression/loot.js';
+import { ORB_STATS } from '../progression/loot.js';
 import { ENEMIES, enemyLevel, enemyHp, enemyDmg, tierEnemies } from '../progression/enemyInfo.js';
 import { getItem } from '../progression/meta.js';
 import { assets } from '../engine/assets.js';
 import { createPortraits } from './portraits.js';
-import { spread, TAG } from './radar.js';
+import { createRadarView } from './radarView.js';
 import { h, icon, attackIcon, textCell, barCell, flagCell, hiddenCell } from './dom.js';
 import { compact, clock, decimal } from './format.js';
 import { T, STAT, ENEMY, ATTACK, itemName, bonus } from './strings.js';
 
 const bandOf = (tier) => (tier <= 8 ? 0 : tier <= 14 ? 1 : 2);
-// Arrows to the nearest big orbs. They keep to a wide ring, so that the fight around the player stays free.
-const RADAR = 3, RADAR_M = 4.1, RADAR_NEAR = 4.5;         // arrows, ring radius and the distance below which an arrow hides (m)
 
 /** Row of the nine big orb bonuses: lit = collected. Used by the HUD, the card screen and the pause menu. */
 export function createOrbRow() {
@@ -60,17 +58,14 @@ export function createHud(root, game, bus, meta, { onPause }) {
   const hpBar = h('div.bar.hp-bar', { role: 'group', 'aria-label': T.playerHp }, el.fillHp, el.hp);
   const slots = createSlots(), orbs = createOrbRow(), portraits = createPortraits(assets);     // the models are loaded before the interface is built
   const dashBar = h('div.dash-bar', null, el.fillDash, h('span', null, T.dash));
-  const arrows = Array.from({ length: RADAR }, () => {
-    const pointer = icon('ui-arrow', 'pointer'), stat = icon('stat-dmg'), dist = h('span'), tag = h('div.radar-tag', null, stat, dist), box = h('div.radar', { hidden: true }, pointer, tag);
-    return { box, pointer, stat, tag, dist: textCell(dist, (m) => `${m}\u00a0m`), hide: hiddenCell(box), ref: -1, angle: -999, on: false };
-  });
+  const radar = createRadarView();
 
   const hud = h('div.hud', { hidden: true },
     h('div.column.top', null,
       h('div.labels', null, el.tier, el.status, el.band), tierBar,
       h('div.row', null, h('div.levels', null, el.level, el.gain), h('span.fact', null, icon('ui-time'), el.time), h('span.fact', null, icon('ui-kills'), el.kills), toggle, pause),
       foesBox, el.toasts),
-    h('div.centre', { 'aria-hidden': 'true' }, dashBar, ...arrows.map((a) => a.box)),
+    h('div.centre', { 'aria-hidden': 'true' }, dashBar, radar.el),
     h('div.column.bottom', null,
       orbs.el,
       h('div.row.slots-row', null, h('div.side', null, freeze), slots.el, h('div.side', null, hold, dashButton)),
@@ -89,7 +84,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
     gain: textCell(el.gain, (n) => (n > 0 ? T.levelGain(compact(n)) : '')), hidden: hiddenCell(hud),
   };
   const shown = { tier: -1, path: undefined, boss: null, hpNow: -1, hpMax: -1, atk: -1, hp: -1, def: -1, lck: -1 };
-  let gained = 0, gainUntil = 0, ppm = 0, viewW = 0, viewHalf = 0, viewH = 0, freezeSeen = false, holdSeen = false;
+  let gained = 0, gainUntil = 0, ppm = 0, viewW = 0, freezeSeen = false, holdSeen = false;
 
   function showFoes(open) { foesBox.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); }
   showFoes(innerHeight >= 700);
@@ -111,51 +106,6 @@ export function createHud(root, game, bus, meta, { onPause }) {
     el.foesB.replaceChildren(...before.map(foeRow)); el.foesB.hidden = before.length === 0;
   }
 
-  // The pointer turns to the true direction; neighbours make room for each other.
-  // The tilt of 75 degrees squeezes the vertical axis by sin(75) = 0.966 (TECH_SPEC 3.3a, 9).
-  const radar = { index: new Int32Array(RADAR), far: new Float64Array(RADAR), owner: new Int32Array(RADAR), angle: new Float64Array(RADAR), place: new Float64Array(RADAR), order: new Int32Array(RADAR), rx: 0, up: 0, down: 0 };
-  function syncRadar(run) {
-    const p = run.pickups, px = run.player.x, pz = run.player.z, R = radar;
-    // up: below the enemy list, down: above the slots; the sides make up for a flat ring on low screens
-    const ring = Math.min(Math.max(RADAR_M * ppm, 100), viewHalf - 34), up = Math.min(ring, 132, viewH / 2 - 125), down = Math.min(ring, viewH / 2 - 125), rx = ring + 2 * (ring - down);
-    let n = 0, changed = false;
-    if (rx !== R.rx || up !== R.up || down !== R.down) { R.rx = rx; R.up = up; R.down = down; changed = true; }
-    for (let i = 0; p && i < p.n; i++) {                     // the nearest ones; an orb that has an arrow keeps it until another one is 1 m nearer
-      if (p.kind[i] !== PICKUP.orbBig) continue;
-      const dx = p.x[i] - px, dz = p.z[i] - pz, d = Math.sqrt(dx * dx + dz * dz);
-      if (d < RADAR_NEAR) continue;
-      let key = d;
-      for (let k = 0; k < RADAR; k++) if (arrows[k].on && arrows[k].ref === p.ref[i]) key = d - 1;
-      if (n === RADAR && key >= R.far[n - 1]) continue;
-      let k = n < RADAR ? n++ : n - 1;
-      for (; k > 0 && R.far[k - 1] > key; k--) { R.far[k] = R.far[k - 1]; R.index[k] = R.index[k - 1]; }
-      R.far[k] = key; R.index[k] = i;
-    }
-    R.owner.fill(-1);                                        // every orb keeps its arrow, new ones take what is free
-    for (let k = 0; k < n; k++) for (let o = 0; o < RADAR; o++) if (R.owner[o] < 0 && arrows[o].on && arrows[o].ref === p.ref[R.index[k]]) { R.owner[o] = R.index[k]; R.index[k] = -1; break; }
-    for (let k = 0; k < n; k++) for (let o = 0; o < RADAR && R.index[k] >= 0; o++) if (R.owner[o] < 0) { R.owner[o] = R.index[k]; R.index[k] = -1; }
-    let c = 0;                                               // angle, place: one entry per visible arrow, in the order of the arrows
-    for (let o = 0; o < RADAR; o++) {
-      const a = arrows[o], i = R.owner[o], on = i >= 0;
-      if (a.on !== on) { a.on = on; a.hide(!on); changed = true; }
-      if (!on) continue;
-      const dx = p.x[i] - px, dz = p.z[i] - pz, angle = Math.round(Math.atan2(dx, -dz * 0.966) * 57.2958 / 2) / 28.6479;     // steps of 2 degrees
-      a.dist(Math.round(Math.sqrt(dx * dx + dz * dz)));
-      if (a.ref !== p.ref[i]) { a.ref = p.ref[i]; a.stat.show(`stat-${ORB_STATS[a.ref]}`); }
-      if (a.angle !== angle) { a.angle = angle; a.pointer.style.transform = `rotate(${(angle * 57.2958).toFixed(0)}deg)`; changed = true; }
-      R.angle[c++] = angle;
-    }
-    if (!changed) return;
-    spread(c, R.angle, R.order, R.place, rx, up);
-    for (let o = 0, k = 0; o < RADAR; o++) {
-      const a = arrows[o];
-      if (!a.on) continue;
-      const place = R.place[k++], x = Math.sin(place), y = -Math.cos(place);
-      a.box.style.transform = `translate(${(x * rx).toFixed(1)}px, ${(y * (y < 0 ? up : down)).toFixed(1)}px)`;
-      a.tag.style.transform = `translate(-50%, -50%) translate(${(-x * TAG.inX).toFixed(1)}px, ${(-y * TAG.inY).toFixed(1)}px)`;
-    }
-  }
-
   function toast(text) {
     const node = h('p.toast', null, text);
     el.toasts.append(node);
@@ -174,13 +124,13 @@ export function createHud(root, game, bus, meta, { onPause }) {
   ];
 
   function resize(run) {
-    viewW = run.view.halfW; ppm = innerWidth / 2 / viewW; viewHalf = Math.min(innerWidth, innerHeight) / 2; viewH = innerHeight;
+    viewW = run.view.halfW; ppm = innerWidth / 2 / viewW; radar.resize(ppm, innerWidth, innerHeight);
     dashBar.style.transform = `translate(-50%, ${(1.31 * ppm).toFixed(1)}px)`;
   }
   function onResize() { ppm = 0; }                       // measured again in the next sync
 
   return {
-    el: hud, toast,
+    el: hud, toast, radar,
     setInert(on) { hud.inert = on; },
     sync(run) {
       const idle = run.phase === 'idle';
@@ -198,7 +148,7 @@ export function createHud(root, game, bus, meta, { onPause }) {
       set.level(run.level); set.time(Math.floor(run.time)); set.kills(run.totalKills);
       if (gained && performance.now() > gainUntil) gained = 0;
       set.gain(gained);
-      syncFoes(run); slots.sync(run); orbs.sync(run); syncRadar(run);
+      syncFoes(run); slots.sync(run); orbs.sync(run); radar.sync(run);
 
       const hp = Math.max(0, Math.ceil(run.player.hp)), max = Math.ceil(s.maxHp);
       if (hp !== shown.hpNow || max !== shown.hpMax) { shown.hpNow = hp; shown.hpMax = max; el.hp.textContent = `${compact(hp)} / ${compact(max)}`; }

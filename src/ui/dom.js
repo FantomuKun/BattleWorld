@@ -1,5 +1,5 @@
 // Small DOM helpers. Text always goes in as a text node.
-const SPRITE = new URL('./icons.svg', import.meta.url).href;
+export const SPRITE = new URL('./icons.svg', import.meta.url).href;
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** h('button.primary', { onclick, 'aria-label': 'x' }, child, ...) */

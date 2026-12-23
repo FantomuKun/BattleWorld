@@ -145,9 +145,9 @@ export function createUi(root, game, bus, meta) {
   emitOptions(); title();
 
   return {
-    screens, audio,
+    screens, audio, hud,
     /** Called every frame with the current run. */
-    sync(state) { hud.sync(state); },
+    sync(state) { hud.sync(state); audio.sync(); },
     dispose() {
       off.forEach((f) => f()); audio.dispose(); hud.dispose(); screens.clear(); notes.remove();
       removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', hideFocus, true); root.removeEventListener('keydown', stopKeydown); root.removeEventListener('click', onClick, true); document.removeEventListener('visibilitychange', onHide);
