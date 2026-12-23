@@ -1,5 +1,5 @@
 // Every text the player can read. German: decimal comma, protected space before % and units.
-import { decimal } from './format.js';
+import { compact, decimal } from './format.js';
 
 export const T = {
   title: 'BattleWorld', tagline: 'Vom Teilchen zur Sonne',
@@ -8,7 +8,7 @@ export const T = {
   tier: (n) => `Tier ${n}`, boss: (name) => `BOSS: ${name}`, level: (n) => `Lv. ${n}`, levelGain: (n) => `+${n} Lv.`, bossTag: 'BOSS',
   band: ['Mikrokosmos', 'Lebenswelt', 'Weltraum'], path: { sea: 'Meer', land: 'Land' },
   enrage: (f) => `Zorn ×${f}`, holding: (s) => `Halten ${s} s`,
-  hp: 'HP', dmg: 'DMG', freeze: 'Frost', hold: 'Halten', dash: 'DASH',
+  foeStats: (hp, dmg) => `HP ${compact(hp)}  DMG ${compact(dmg)}`, freeze: 'Frost', hold: 'Halten', dash: 'DASH',
   freezeHint: 'Frost: friert alle Gegner außer Bossen 5 s ein (Q)', holdHint: 'Halten: stoppt Tier-Balken und Zorn für 20 s (E)', dashHint: 'Dash (Leertaste)',
   pauseHint: 'Pause (Esc)', foesHint: 'Gegnerliste ein- oder ausblenden', emptySlot: 'Freier Attacken-Platz', slots: 'Attacken',
   orbs: 'Große Boni', orbHave: 'eingesammelt', orbMissing: 'fehlt noch', playerHp: 'Lebenspunkte', tierProgress: 'Tier-Fortschritt', xpProgress: 'Erfahrung bis zum nächsten Level',

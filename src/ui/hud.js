@@ -2,7 +2,7 @@
 import { GAME } from '../config/game.js';
 import { PROGRESSION } from '../config/progression.js';
 import { PICKUP, ORB_STATS } from '../progression/loot.js';
-import { ENEMIES, enemyLevel, tierEnemies } from '../progression/enemyInfo.js';
+import { ENEMIES, enemyLevel, enemyHp, enemyDmg, tierEnemies } from '../progression/enemyInfo.js';
 import { getItem } from '../progression/meta.js';
 import { assets } from '../engine/assets.js';
 import { renderPortraits } from './portraits.js';
@@ -93,10 +93,10 @@ export function createHud(root, game, bus, meta, { onPause }) {
   showFoes(innerHeight >= 700);
 
   const foeRow = (e) => {
-    const mul = GAME.tiers, boss = e.role === 'boss';
+    const boss = e.role === 'boss';
     return h(`li.foe${boss ? '.boss' : ''}`, null, h('span.figure', null, portraits.get(e.id) ?? null, icon(`role-${e.role}`, portraits.has(e.id) ? 'role' : '')),
-      h('div', null, h('strong', null, boss ? `${T.bossTag} ${ENEMY[e.id]}` : `${T.level(compact(enemyLevel(e.id)))} ${ENEMY[e.id]}`),
-        h('small', null, `${T.hp} ${compact(e.hp * mul.hpMul[e.tier])}  ${T.dmg} ${compact(e.dmg * mul.dmgMul[e.tier])}`)));
+      h('div', null, h('strong', null, boss ? `${T.bossTag} ${ENEMY[e.id]}` : `${T.level(compact(enemyLevel(e)))} ${ENEMY[e.id]}`),
+        h('small', null, T.foeStats(enemyHp(e), enemyDmg(e)))));
   };
   function syncFoes(run) {
     const boss = run.boss !== null;
